@@ -1,0 +1,24 @@
+{
+  "id": "pdf_lock",
+  "name": "PDF 암호",
+  "description": "PDF에 열기 암호를 걸거나(AES-256), 걸린 암호를 풉니다. 암호 풀기는 본인 파일에만 써 주세요.",
+  "category": "document",
+  "inputs": [".pdf"],
+  "multi": true,
+  "batch": "each",
+  "engines": [],
+  "tier": 2,
+  "order": 8,
+  "output_task": "암호",
+  "keywords": ["암호", "비밀번호", "잠금", "암호 걸기", "암호 풀기", "보안", "pdf", "보호"],
+  "options": [
+    {
+      "id": "mode", "type": "select", "label": "할 일", "default": "lock",
+      "choices": [
+        {"value": "lock", "label": "암호 걸기"},
+        {"value": "unlock", "label": "암호 풀기"}
+      ]
+    },
+    {"id": "password", "type": "text", "label": "암호", "default": "", "secret": true, "help": "4글자 이상"}
+  ]
+}

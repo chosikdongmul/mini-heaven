@@ -1,0 +1,60 @@
+{
+  "id": "image_watermark",
+  "name": "워터마크·모자이크",
+  "description": "사진에 글자나 로고를 넣거나, 얼굴·번호판처럼 가리고 싶은 곳을 모자이크합니다.",
+  "category": "image",
+  "inputs": ["image/*"],
+  "multi": true,
+  "batch": "each",
+  "engines": [],
+  "tier": 2,
+  "order": 5,
+  "output_task": "워터마크",
+  "keywords": ["워터마크", "로고", "글자 넣기", "저작권", "모자이크", "가리기", "블러", "얼굴 가리기", "번호판"],
+  "options": [
+    {
+      "id": "mode", "type": "select", "label": "할 일", "default": "watermark",
+      "choices": [
+        {"value": "watermark", "label": "워터마크 넣기"},
+        {"value": "mosaic", "label": "모자이크"}
+      ]
+    },
+    {"id": "text", "type": "text", "label": "글자", "default": "", "when": {"mode": ["watermark"]}},
+    {"id": "logo", "type": "image", "label": "로고", "default": ""},
+    {
+      "id": "position", "type": "select", "label": "자리", "default": "br", "when": {"mode": ["watermark"]},
+      "choices": [
+        {"value": "br", "label": "오른쪽 아래"},
+        {"value": "bl", "label": "왼쪽 아래"},
+        {"value": "tr", "label": "오른쪽 위"},
+        {"value": "center", "label": "가운데"},
+        {"value": "tile", "label": "바둑판 가득"}
+      ]
+    },
+    {
+      "id": "size", "type": "select", "label": "크기", "default": "medium", "when": {"mode": ["watermark"]},
+      "choices": [
+        {"value": "small", "label": "작게"},
+        {"value": "medium", "label": "보통"},
+        {"value": "large", "label": "크게"}
+      ]
+    },
+    {"id": "opacity", "type": "number", "label": "진하기", "unit": "%", "default": 60, "min": 10, "max": 100, "step": 10, "when": {"mode": ["watermark"]}},
+    {
+      "id": "color", "type": "select", "label": "글자 색", "default": "white", "when": {"mode": ["watermark"]},
+      "choices": [
+        {"value": "white", "label": "흰색"},
+        {"value": "black", "label": "검은색"}
+      ]
+    },
+    {"id": "regions", "type": "rects", "label": "가릴 곳", "default": []},
+    {
+      "id": "strength", "type": "select", "label": "모자이크 세기", "default": "medium", "when": {"mode": ["mosaic"]},
+      "choices": [
+        {"value": "light", "label": "약하게"},
+        {"value": "medium", "label": "보통"},
+        {"value": "strong", "label": "강하게"}
+      ]
+    }
+  ]
+}

@@ -1,0 +1,18 @@
+{
+  "id": "file_diff",
+  "name": "파일 비교",
+  "description": "파일 2개를 넣으면 무엇이 달라졌는지 바로 보여 줍니다. 글 파일(TXT·CSV 등)은 줄과 글자, 엑셀은 시트와 칸 단위로 비교해요.",
+  "category": "files",
+  "inputs": [".txt", ".csv", ".tsv", ".md", ".log", ".ini", ".json", ".xml", ".srt", ".smi", ".html", ".htm", ".xlsx", ".xlsm", ".xls"],
+  "multi": true,
+  "batch": "all",
+  "engines": [],
+  "tier": 3,
+  "order": 4,
+  "output_task": "비교",
+  "keywords": ["비교", "차이", "diff", "다른 점", "바뀐 곳", "달라진", "엑셀 비교", "텍스트 비교", "버전", "대조"],
+  "options": [
+    {"id": "ignore_space", "type": "toggle", "label": "띄어쓰기 차이 무시", "default": false, "help": "글 파일만", "advanced": true},
+    {"id": "swap", "type": "toggle", "label": "순서 바꾸기", "default": false, "hidden": true}
+  ]
+}

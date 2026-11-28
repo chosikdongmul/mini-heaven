@@ -1,0 +1,26 @@
+{
+  "id": "image_convert",
+  "name": "이미지 형식 변환",
+  "description": "아이폰 사진(HEIC)·WEBP·PNG·BMP·의료 영상(DICOM)을 JPG·PNG·WEBP·DICOM으로 바꿉니다. 여러 장을 한꺼번에 할 수 있어요.",
+  "category": "image",
+  "inputs": ["image/*", ".dcm"],
+  "multi": true,
+  "batch": "each",
+  "engines": [],
+  "tier": 1,
+  "order": 1,
+  "output_task": "변환",
+  "keywords": ["이미지", "사진", "변환", "heic", "아이폰", "jpg", "jpeg", "png", "webp", "bmp", "그림", "dicom", "dcm", "의료 영상", "엑스레이", "x-ray", "ct", "mri", "초음파"],
+  "options": [
+    {
+      "id": "format", "type": "select", "label": "바꿀 형식", "default": "jpg",
+      "choices": [
+        {"value": "jpg", "label": "JPG"},
+        {"value": "png", "label": "PNG"},
+        {"value": "webp", "label": "WEBP"},
+        {"value": "dcm", "label": "DICOM"}
+      ]
+    },
+    {"id": "quality", "type": "number", "label": "품질", "unit": "%", "default": 90, "min": 30, "max": 100, "step": 5, "when": {"format": ["jpg", "webp"]}, "advanced": true}
+  ]
+}

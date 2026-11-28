@@ -1,0 +1,45 @@
+{
+  "id": "video_transform",
+  "name": "회전·배속·세로 크롭",
+  "description": "영상을 돌리거나 뒤집고, 빠르게·느리게 바꾸고, 쇼츠용 세로(9:16)로 잘라 냅니다.",
+  "category": "video",
+  "inputs": ["video/*"],
+  "multi": true,
+  "batch": "each",
+  "engines": ["ffmpeg"],
+  "tier": 2,
+  "order": 6,
+  "output_task": "변형",
+  "keywords": ["회전", "돌리기", "뒤집기", "반전", "배속", "빠르게", "느리게", "세로", "쇼츠", "릴스", "9:16", "크롭", "자르기"],
+  "options": [
+    {
+      "id": "rotate", "type": "select", "label": "돌리기", "default": "0",
+      "choices": [
+        {"value": "0", "label": "그대로"},
+        {"value": "90", "label": "오른쪽 90°"},
+        {"value": "270", "label": "왼쪽 90°"},
+        {"value": "180", "label": "180°"}
+      ]
+    },
+    {"id": "flip", "type": "toggle", "label": "좌우 뒤집기", "default": false},
+    {
+      "id": "speed", "type": "select", "label": "속도", "default": "1",
+      "choices": [
+        {"value": "0.5", "label": "0.5배"},
+        {"value": "0.75", "label": "0.75배"},
+        {"value": "1", "label": "그대로"},
+        {"value": "1.25", "label": "1.25배"},
+        {"value": "1.5", "label": "1.5배"},
+        {"value": "2", "label": "2배"}
+      ]
+    },
+    {
+      "id": "crop", "type": "select", "label": "화면 비율", "default": "none",
+      "choices": [
+        {"value": "none", "label": "그대로"},
+        {"value": "9:16", "label": "세로 9:16"},
+        {"value": "1:1", "label": "정사각형"}
+      ]
+    }
+  ]
+}

@@ -1,0 +1,2453 @@
+{
+ "_note": "scripts/make_themes.py 가 만든 파일입니다. 직접 고치지 말고 스크립트를 고쳐 다시 만드세요.",
+ "palettes": [
+  {
+   "id": "default",
+   "label": "기본",
+   "desc": "미니프로그램천국 기본 색",
+   "native": "both",
+   "light": {
+    "color": {
+     "bg": "#F5F6FA",
+     "sidebar": "#ECEEF4",
+     "card": "#FFFFFF",
+     "cardHover": "#F1F3F8",
+     "field": "#FFFFFF",
+     "border": "#DDE1EA",
+     "borderStrong": "#B9C0CE",
+     "text": "#1C2230",
+     "textMuted": "#576072",
+     "success": "#17703F",
+     "successSoft": "#E3F4EA",
+     "warning": "#8A5300",
+     "warningSoft": "#FBF0DC",
+     "danger": "#B8322A",
+     "dangerSoft": "#FBE6E4",
+     "track": "#E3E7EF",
+     "shadow": "rgba(28, 34, 48, 0.08)",
+     "shadowStrong": "rgba(28, 34, 48, 0.16)",
+     "scrim": "rgba(28, 34, 48, 0.28)",
+     "media": "#0F1115",
+     "paper": "#FFFFFF",
+     "paperLine": "#C9CED8",
+     "paperText": "#5F6673",
+     "diffAdd": "#E3F4EA",
+     "diffAddStrong": "#B5E3C4",
+     "diffDel": "#FBE6E4",
+     "diffDelStrong": "#F4C1BC"
+    },
+    "accents": {
+     "theme": {
+      "accent": "#1F6FD1",
+      "onAccent": "#FFFFFF",
+      "accentText": "#1A62BA",
+      "accentSoft": "#E4EEFB"
+     },
+     "sky": {
+      "accent": "#1F6FD1",
+      "onAccent": "#FFFFFF",
+      "accentText": "#1A62BA",
+      "accentSoft": "#E4EEFB"
+     },
+     "mint": {
+      "accent": "#0E7C6B",
+      "onAccent": "#FFFFFF",
+      "accentText": "#0B6E5F",
+      "accentSoft": "#DFF3EF"
+     },
+     "pink": {
+      "accent": "#C4336E",
+      "onAccent": "#FFFFFF",
+      "accentText": "#B02D62",
+      "accentSoft": "#FBE6EE"
+     },
+     "purple": {
+      "accent": "#6B46C8",
+      "onAccent": "#FFFFFF",
+      "accentText": "#5F3DB5",
+      "accentSoft": "#EEE8FB"
+     },
+     "orange": {
+      "accent": "#B4520A",
+      "onAccent": "#FFFFFF",
+      "accentText": "#A14808",
+      "accentSoft": "#FCEBDD"
+     }
+    }
+   },
+   "dark": {
+    "color": {
+     "bg": "#14161C",
+     "sidebar": "#191C23",
+     "card": "#1F232C",
+     "cardHover": "#272C37",
+     "field": "#171A21",
+     "border": "#2F3542",
+     "borderStrong": "#465063",
+     "text": "#E9ECF2",
+     "textMuted": "#A4ACBC",
+     "success": "#5DD39A",
+     "successSoft": "#16302A",
+     "warning": "#F1B65A",
+     "warningSoft": "#352A17",
+     "danger": "#FF8A80",
+     "dangerSoft": "#3A1F22",
+     "track": "#2C313C",
+     "shadow": "rgba(0, 0, 0, 0.25)",
+     "shadowStrong": "rgba(0, 0, 0, 0.45)",
+     "scrim": "rgba(0, 0, 0, 0.45)",
+     "media": "#0A0B0E",
+     "paper": "#FFFFFF",
+     "paperLine": "#C9CED8",
+     "paperText": "#5F6673",
+     "diffAdd": "#16302A",
+     "diffAddStrong": "#1F5A41",
+     "diffDel": "#3A1F22",
+     "diffDelStrong": "#6B2D31"
+    },
+    "accents": {
+     "theme": {
+      "accent": "#6CB0FF",
+      "onAccent": "#0C1A2C",
+      "accentText": "#8DC2FF",
+      "accentSoft": "#1C2C44"
+     },
+     "sky": {
+      "accent": "#6CB0FF",
+      "onAccent": "#0C1A2C",
+      "accentText": "#8DC2FF",
+      "accentSoft": "#1C2C44"
+     },
+     "mint": {
+      "accent": "#4FD6BE",
+      "onAccent": "#082420",
+      "accentText": "#6FE0CB",
+      "accentSoft": "#15322E"
+     },
+     "pink": {
+      "accent": "#FF8DB8",
+      "onAccent": "#2E0C19",
+      "accentText": "#FFA3C6",
+      "accentSoft": "#3A1D29"
+     },
+     "purple": {
+      "accent": "#B49BFF",
+      "onAccent": "#1B1035",
+      "accentText": "#C4B0FF",
+      "accentSoft": "#2A2342"
+     },
+     "orange": {
+      "accent": "#FFA463",
+      "onAccent": "#2E1405",
+      "accentText": "#FFB47E",
+      "accentSoft": "#3A2618"
+     }
+    }
+   }
+  },
+  {
+   "id": "darkroom-gray",
+   "label": "암실 회색",
+   "desc": "차분한 회색에 주황",
+   "native": "dark",
+   "light": {
+    "color": {
+     "bg": "#F2F2F3",
+     "sidebar": "#EAEAEB",
+     "card": "#FCFCFC",
+     "cardHover": "#F2F2F2",
+     "field": "#FCFCFC",
+     "border": "#E0E0E0",
+     "borderStrong": "#BBBBBC",
+     "text": "#222225",
+     "textMuted": "#666668",
+     "success": "#17703F",
+     "successSoft": "#E1EBE5",
+     "warning": "#8E5C09",
+     "warningSoft": "#FBF3E7",
+     "danger": "#B8322A",
+     "dangerSoft": "#F4E4E3",
+     "track": "#E8E8E9",
+     "shadow": "rgba(28, 34, 48, 0.08)",
+     "shadowStrong": "rgba(28, 34, 48, 0.16)",
+     "scrim": "rgba(28, 34, 48, 0.28)",
+     "media": "#0F1115",
+     "paper": "#FFFFFF",
+     "paperLine": "#C9CED8",
+     "paperText": "#5F6673",
+     "diffAdd": "#E1EBE5",
+     "diffAddStrong": "#B7D2C3",
+     "diffDel": "#F4E4E3",
+     "diffDelStrong": "#E8BFBD"
+    },
+    "accents": {
+     "theme": {
+      "accent": "#BA5A00",
+      "onAccent": "#FFFFFF",
+      "accentText": "#A44F00",
+      "accentSoft": "#F4E9DE"
+     },
+     "sky": {
+      "accent": "#1F6FD1",
+      "onAccent": "#FFFFFF",
+      "accentText": "#1A62BA",
+      "accentSoft": "#E1EBF7"
+     },
+     "mint": {
+      "accent": "#0E7C6B",
+      "onAccent": "#FFFFFF",
+      "accentText": "#0B6E5F",
+      "accentSoft": "#DFEDEB"
+     },
+     "pink": {
+      "accent": "#C4336E",
+      "onAccent": "#FFFFFF",
+      "accentText": "#B02D62",
+      "accentSoft": "#F5E4EB"
+     },
+     "purple": {
+      "accent": "#6B46C8",
+      "onAccent": "#FFFFFF",
+      "accentText": "#5F3DB5",
+      "accentSoft": "#EBE6F6"
+     },
+     "orange": {
+      "accent": "#B4520A",
+      "onAccent": "#FFFFFF",
+      "accentText": "#A14808",
+      "accentSoft": "#F3E8DF"
+     }
+    }
+   },
+   "dark": {
+    "color": {
+     "bg": "#111113",
+     "sidebar": "#161618",
+     "card": "#1C1C1E",
+     "cardHover": "#2B2B2D",
+     "field": "#141416",
+     "border": "#3D3D3F",
+     "borderStrong": "#5D5D5F",
+     "text": "#F5F5F7",
+     "textMuted": "#A8A8AA",
+     "success": "#5DD39A",
+     "successSoft": "#263932",
+     "warning": "#F4B54D",
+     "warningSoft": "#3F3426",
+     "danger": "#FF8A80",
+     "dangerSoft": "#402E2E",
+     "track": "#343436",
+     "shadow": "rgba(0, 0, 0, 0.25)",
+     "shadowStrong": "rgba(0, 0, 0, 0.45)",
+     "scrim": "rgba(0, 0, 0, 0.45)",
+     "media": "#0A0B0E",
+     "paper": "#FFFFFF",
+     "paperLine": "#C9CED8",
+     "paperText": "#5F6673",
+     "diffAdd": "#263932",
+     "diffAddStrong": "#325A48",
+     "diffDel": "#402E2E",
+     "diffDelStrong": "#69413F"
+    },
+    "accents": {
+     "theme": {
+      "accent": "#FFA857",
+      "onAccent": "#26190D",
+      "accentText": "#FFA857",
+      "accentSoft": "#493829"
+     },
+     "sky": {
+      "accent": "#6CB0FF",
+      "onAccent": "#0C1A2C",
+      "accentText": "#8DC2FF",
+      "accentSoft": "#2C3A4B"
+     },
+     "mint": {
+      "accent": "#4FD6BE",
+      "onAccent": "#082420",
+      "accentText": "#6FE0CB",
+      "accentSoft": "#26413E"
+     },
+     "pink": {
+      "accent": "#FF8DB8",
+      "onAccent": "#2E0C19",
+      "accentText": "#FFA3C6",
+      "accentSoft": "#49333D"
+     },
+     "purple": {
+      "accent": "#B49BFF",
+      "onAccent": "#1B1035",
+      "accentText": "#C4B0FF",
+      "accentSoft": "#3A354B"
+     },
+     "orange": {
+      "accent": "#FFA463",
+      "onAccent": "#2E1405",
+      "accentText": "#FFB47E",
+      "accentSoft": "#49372C"
+     }
+    }
+   }
+  },
+  {
+   "id": "kodachrome",
+   "label": "코다크롬",
+   "desc": "붉은 갈색에 노랑",
+   "native": "dark",
+   "light": {
+    "color": {
+     "bg": "#F6EFEE",
+     "sidebar": "#EEE6E5",
+     "card": "#FDFBFB",
+     "cardHover": "#F4F1F1",
+     "field": "#FDFBFB",
+     "border": "#E3DEDD",
+     "borderStrong": "#C0B8B6",
+     "text": "#321A15",
+     "textMuted": "#726360",
+     "success": "#17703F",
+     "successSoft": "#E1EAE4",
+     "warning": "#816000",
+     "warningSoft": "#FDF5E3",
+     "danger": "#B8322A",
+     "dangerSoft": "#F5E3E2",
+     "track": "#EBE7E6",
+     "shadow": "rgba(28, 34, 48, 0.08)",
+     "shadowStrong": "rgba(28, 34, 48, 0.16)",
+     "scrim": "rgba(28, 34, 48, 0.28)",
+     "media": "#0F1115",
+     "paper": "#FFFFFF",
+     "paperLine": "#C9CED8",
+     "paperText": "#5F6673",
+     "diffAdd": "#E1EAE4",
+     "diffAddStrong": "#B8D1C3",
+     "diffDel": "#F5E3E2",
+     "diffDelStrong": "#E8BFBC"
+    },
+    "accents": {
+     "theme": {
+      "accent": "#946F00",
+      "onAccent": "#FFFFFF",
+      "accentText": "#826200",
+      "accentSoft": "#F0EADD"
+     },
+     "sky": {
+      "accent": "#1F6FD1",
+      "onAccent": "#FFFFFF",
+      "accentText": "#1A62BA",
+      "accentSoft": "#E2EAF6"
+     },
+     "mint": {
+      "accent": "#0E7C6B",
+      "onAccent": "#FFFFFF",
+      "accentText": "#0B6E5F",
+      "accentSoft": "#E0ECEA"
+     },
+     "pink": {
+      "accent": "#C4336E",
+      "onAccent": "#FFFFFF",
+      "accentText": "#B02D62",
+      "accentSoft": "#F6E3EA"
+     },
+     "purple": {
+      "accent": "#6B46C8",
+      "onAccent": "#FFFFFF",
+      "accentText": "#5F3DB5",
+      "accentSoft": "#EBE5F5"
+     },
+     "orange": {
+      "accent": "#B4520A",
+      "onAccent": "#FFFFFF",
+      "accentText": "#A14808",
+      "accentSoft": "#F4E7DE"
+     }
+    }
+   },
+   "dark": {
+    "color": {
+     "bg": "#230F0B",
+     "sidebar": "#2E140E",
+     "card": "#381812",
+     "cardHover": "#462721",
+     "field": "#29120D",
+     "border": "#563931",
+     "borderStrong": "#745950",
+     "text": "#FFF1E2",
+     "textMuted": "#C1AFA5",
+     "success": "#5DD39A",
+     "successSoft": "#3E3628",
+     "warning": "#FFCC33",
+     "warningSoft": "#583517",
+     "danger": "#FF958C",
+     "dangerSoft": "#582A24",
+     "track": "#4E3029",
+     "shadow": "rgba(0, 0, 0, 0.25)",
+     "shadowStrong": "rgba(0, 0, 0, 0.45)",
+     "scrim": "rgba(0, 0, 0, 0.45)",
+     "media": "#0A0B0E",
+     "paper": "#FFFFFF",
+     "paperLine": "#C9CED8",
+     "paperText": "#5F6673",
+     "diffAdd": "#3E3628",
+     "diffAddStrong": "#455840",
+     "diffDel": "#582A24",
+     "diffDelStrong": "#7C3F37"
+    },
+    "accents": {
+     "theme": {
+      "accent": "#FFCC33",
+      "onAccent": "#261F08",
+      "accentText": "#FFCC33",
+      "accentSoft": "#603C19"
+     },
+     "sky": {
+      "accent": "#6CB0FF",
+      "onAccent": "#0C1A2C",
+      "accentText": "#8DC2FF",
+      "accentSoft": "#423641"
+     },
+     "mint": {
+      "accent": "#4FD6BE",
+      "onAccent": "#082420",
+      "accentText": "#6FE0CB",
+      "accentSoft": "#3D3E34"
+     },
+     "pink": {
+      "accent": "#FF8DB8",
+      "onAccent": "#2E0C19",
+      "accentText": "#FFA3C6",
+      "accentSoft": "#602F33"
+     },
+     "purple": {
+      "accent": "#B49BFF",
+      "onAccent": "#1B1035",
+      "accentText": "#C4B0FF",
+      "accentSoft": "#513241"
+     },
+     "orange": {
+      "accent": "#FFA463",
+      "onAccent": "#2E1405",
+      "accentText": "#FFB47E",
+      "accentSoft": "#603422"
+     }
+    }
+   }
+  },
+  {
+   "id": "portra",
+   "label": "포트라",
+   "desc": "따뜻한 살구빛",
+   "native": "dark",
+   "light": {
+    "color": {
+     "bg": "#F6F1EF",
+     "sidebar": "#EEE9E6",
+     "card": "#FDFCFB",
+     "cardHover": "#F4F2F1",
+     "field": "#FDFCFB",
+     "border": "#E2DFDE",
+     "borderStrong": "#BFBAB8",
+     "text": "#2D1F1A",
+     "textMuted": "#6D6561",
+     "success": "#17703F",
+     "successSoft": "#E1EBE4",
+     "warning": "#8D5D09",
+     "warningSoft": "#FCF5EA",
+     "danger": "#B8322A",
+     "dangerSoft": "#F5E4E2",
+     "track": "#EAE8E7",
+     "shadow": "rgba(28, 34, 48, 0.08)",
+     "shadowStrong": "rgba(28, 34, 48, 0.16)",
+     "scrim": "rgba(28, 34, 48, 0.28)",
+     "media": "#0F1115",
+     "paper": "#FFFFFF",
+     "paperLine": "#C9CED8",
+     "paperText": "#5F6673",
+     "diffAdd": "#E1EBE4",
+     "diffAddStrong": "#B8D2C3",
+     "diffDel": "#F5E4E2",
+     "diffDelStrong": "#E8BFBC"
+    },
+    "accents": {
+     "theme": {
+      "accent": "#CE4800",
+      "onAccent": "#FFFFFF",
+      "accentText": "#B53F00",
+      "accentSoft": "#F7E6DD"
+     },
+     "sky": {
+      "accent": "#1F6FD1",
+      "onAccent": "#FFFFFF",
+      "accentText": "#1A62BA",
+      "accentSoft": "#E2EBF6"
+     },
+     "mint": {
+      "accent": "#0E7C6B",
+      "onAccent": "#FFFFFF",
+      "accentText": "#0B6E5F",
+      "accentSoft": "#E0EDEA"
+     },
+     "pink": {
+      "accent": "#C4336E",
+      "onAccent": "#FFFFFF",
+      "accentText": "#B02D62",
+      "accentSoft": "#F6E4EA"
+     },
+     "purple": {
+      "accent": "#6B46C8",
+      "onAccent": "#FFFFFF",
+      "accentText": "#5F3DB5",
+      "accentSoft": "#EBE6F5"
+     },
+     "orange": {
+      "accent": "#B4520A",
+      "onAccent": "#FFFFFF",
+      "accentText": "#A14808",
+      "accentSoft": "#F4E8DE"
+     }
+    }
+   },
+   "dark": {
+    "color": {
+     "bg": "#241915",
+     "sidebar": "#2F201C",
+     "card": "#3A2822",
+     "cardHover": "#483630",
+     "field": "#2B1D19",
+     "border": "#57463F",
+     "borderStrong": "#74635C",
+     "text": "#FBEEE4",
+     "textMuted": "#C6BAB3",
+     "success": "#5DD39A",
+     "successSoft": "#404335",
+     "warning": "#F6C36B",
+     "warningSoft": "#58412E",
+     "danger": "#FFA49C",
+     "dangerSoft": "#5A3831",
+     "track": "#4F3E37",
+     "shadow": "rgba(0, 0, 0, 0.25)",
+     "shadowStrong": "rgba(0, 0, 0, 0.45)",
+     "scrim": "rgba(0, 0, 0, 0.45)",
+     "media": "#0A0B0E",
+     "paper": "#FFFFFF",
+     "paperLine": "#C9CED8",
+     "paperText": "#5F6673",
+     "diffAdd": "#404335",
+     "diffAddStrong": "#46624B",
+     "diffDel": "#5A3831",
+     "diffDelStrong": "#7D4942"
+    },
+    "accents": {
+     "theme": {
+      "accent": "#FFB38A",
+      "onAccent": "#261B15",
+      "accentText": "#FFB38A",
+      "accentSoft": "#614437"
+     },
+     "sky": {
+      "accent": "#6CB0FF",
+      "onAccent": "#0C1A2C",
+      "accentText": "#8DC2FF",
+      "accentSoft": "#44434E"
+     },
+     "mint": {
+      "accent": "#4FD6BE",
+      "onAccent": "#082420",
+      "accentText": "#6FE0CB",
+      "accentSoft": "#3E4B41"
+     },
+     "pink": {
+      "accent": "#FF8DB8",
+      "onAccent": "#2E0C19",
+      "accentText": "#FFA3C6",
+      "accentSoft": "#613C40"
+     },
+     "purple": {
+      "accent": "#B49BFF",
+      "onAccent": "#1B1035",
+      "accentText": "#C4B0FF",
+      "accentSoft": "#523F4E"
+     },
+     "orange": {
+      "accent": "#FFA463",
+      "onAccent": "#2E1405",
+      "accentText": "#FFB47E",
+      "accentSoft": "#61412F"
+     }
+    }
+   }
+  },
+  {
+   "id": "cinestill",
+   "label": "시네스틸 800T",
+   "desc": "밤거리 남색에 붉은 빛",
+   "native": "dark",
+   "light": {
+    "color": {
+     "bg": "#EEF1F6",
+     "sidebar": "#E5E9EE",
+     "card": "#FBFCFD",
+     "cardHover": "#F1F2F4",
+     "field": "#FBFCFD",
+     "border": "#DDDFE3",
+     "borderStrong": "#B6BAC0",
+     "text": "#151F32",
+     "textMuted": "#606671",
+     "success": "#17703F",
+     "successSoft": "#E0EBE6",
+     "warning": "#9A5200",
+     "warningSoft": "#FBF3EA",
+     "danger": "#B8322A",
+     "dangerSoft": "#F3E4E4",
+     "track": "#E6E8EB",
+     "shadow": "rgba(28, 34, 48, 0.08)",
+     "shadowStrong": "rgba(28, 34, 48, 0.16)",
+     "scrim": "rgba(28, 34, 48, 0.28)",
+     "media": "#0F1115",
+     "paper": "#FFFFFF",
+     "paperLine": "#C9CED8",
+     "paperText": "#5F6673",
+     "diffAdd": "#E0EBE6",
+     "diffAddStrong": "#B7D2C4",
+     "diffDel": "#F3E4E4",
+     "diffDelStrong": "#E7BFBE"
+    },
+    "accents": {
+     "theme": {
+      "accent": "#E71600",
+      "onAccent": "#FFFFFF",
+      "accentText": "#CB1300",
+      "accentSoft": "#F9E0DF"
+     },
+     "sky": {
+      "accent": "#1F6FD1",
+      "onAccent": "#FFFFFF",
+      "accentText": "#1A62BA",
+      "accentSoft": "#E1EBF8"
+     },
+     "mint": {
+      "accent": "#0E7C6B",
+      "onAccent": "#FFFFFF",
+      "accentText": "#0B6E5F",
+      "accentSoft": "#DFEDEB"
+     },
+     "pink": {
+      "accent": "#C4336E",
+      "onAccent": "#FFFFFF",
+      "accentText": "#B02D62",
+      "accentSoft": "#F4E4EC"
+     },
+     "purple": {
+      "accent": "#6B46C8",
+      "onAccent": "#FFFFFF",
+      "accentText": "#5F3DB5",
+      "accentSoft": "#EAE6F7"
+     },
+     "orange": {
+      "accent": "#B4520A",
+      "onAccent": "#FFFFFF",
+      "accentText": "#A14808",
+      "accentSoft": "#F2E8E0"
+     }
+    }
+   },
+   "dark": {
+    "color": {
+     "bg": "#090F1B",
+     "sidebar": "#0C1424",
+     "card": "#0E182C",
+     "cardHover": "#1D273B",
+     "field": "#0A1220",
+     "border": "#2F384C",
+     "borderStrong": "#4F596B",
+     "text": "#E8F0FF",
+     "textMuted": "#9DA5B5",
+     "success": "#5DD39A",
+     "successSoft": "#1B363E",
+     "warning": "#FFB35C",
+     "warningSoft": "#353134",
+     "danger": "#FF8A80",
+     "dangerSoft": "#352A39",
+     "track": "#263043",
+     "shadow": "rgba(0, 0, 0, 0.25)",
+     "shadowStrong": "rgba(0, 0, 0, 0.45)",
+     "scrim": "rgba(0, 0, 0, 0.45)",
+     "media": "#0A0B0E",
+     "paper": "#FFFFFF",
+     "paperLine": "#C9CED8",
+     "paperText": "#5F6673",
+     "diffAdd": "#1B363E",
+     "diffAddStrong": "#295851",
+     "diffDel": "#352A39",
+     "diffDelStrong": "#603F49"
+    },
+    "accents": {
+     "theme": {
+      "accent": "#FF7162",
+      "onAccent": "#26110F",
+      "accentText": "#FF7E70",
+      "accentSoft": "#3E2A37"
+     },
+     "sky": {
+      "accent": "#6CB0FF",
+      "onAccent": "#0C1A2C",
+      "accentText": "#8DC2FF",
+      "accentSoft": "#213656"
+     },
+     "mint": {
+      "accent": "#4FD6BE",
+      "onAccent": "#082420",
+      "accentText": "#6FE0CB",
+      "accentSoft": "#1B3E49"
+     },
+     "pink": {
+      "accent": "#FF8DB8",
+      "onAccent": "#2E0C19",
+      "accentText": "#FFA3C6",
+      "accentSoft": "#3E2F48"
+     },
+     "purple": {
+      "accent": "#B49BFF",
+      "onAccent": "#1B1035",
+      "accentText": "#C4B0FF",
+      "accentSoft": "#2F3256"
+     },
+     "orange": {
+      "accent": "#FFA463",
+      "onAccent": "#2E1405",
+      "accentText": "#FFB47E",
+      "accentSoft": "#3E3437"
+     }
+    }
+   }
+  },
+  {
+   "id": "ektachrome",
+   "label": "엑타크롬",
+   "desc": "청록 바다에 주황",
+   "native": "dark",
+   "light": {
+    "color": {
+     "bg": "#EEF6F6",
+     "sidebar": "#E5EEEE",
+     "card": "#FBFDFD",
+     "cardHover": "#F1F4F4",
+     "field": "#FBFDFD",
+     "border": "#DDE2E3",
+     "borderStrong": "#B6BFC0",
+     "text": "#152F32",
+     "textMuted": "#5B6A6C",
+     "success": "#17703F",
+     "successSoft": "#E0ECE6",
+     "warning": "#885F00",
+     "warningSoft": "#FBF8EB",
+     "danger": "#B8322A",
+     "dangerSoft": "#F3E5E4",
+     "track": "#E6EAEB",
+     "shadow": "rgba(28, 34, 48, 0.08)",
+     "shadowStrong": "rgba(28, 34, 48, 0.16)",
+     "scrim": "rgba(28, 34, 48, 0.28)",
+     "media": "#0F1115",
+     "paper": "#FFFFFF",
+     "paperLine": "#C9CED8",
+     "paperText": "#5F6673",
+     "diffAdd": "#E0ECE6",
+     "diffAddStrong": "#B7D3C4",
+     "diffDel": "#F3E5E4",
+     "diffDelStrong": "#E7C0BE"
+    },
+    "accents": {
+     "theme": {
+      "accent": "#C55100",
+      "onAccent": "#FFFFFF",
+      "accentText": "#AE4800",
+      "accentSoft": "#F5E8DF"
+     },
+     "sky": {
+      "accent": "#1F6FD1",
+      "onAccent": "#FFFFFF",
+      "accentText": "#1A62BA",
+      "accentSoft": "#E1ECF8"
+     },
+     "mint": {
+      "accent": "#0E7C6B",
+      "onAccent": "#FFFFFF",
+      "accentText": "#0B6E5F",
+      "accentSoft": "#DFEEEB"
+     },
+     "pink": {
+      "accent": "#C4336E",
+      "onAccent": "#FFFFFF",
+      "accentText": "#B02D62",
+      "accentSoft": "#F4E5EC"
+     },
+     "purple": {
+      "accent": "#6B46C8",
+      "onAccent": "#FFFFFF",
+      "accentText": "#5F3DB5",
+      "accentSoft": "#EAE7F7"
+     },
+     "orange": {
+      "accent": "#B4520A",
+      "onAccent": "#FFFFFF",
+      "accentText": "#A14808",
+      "accentSoft": "#F2E8E0"
+     }
+    }
+   },
+   "dark": {
+    "color": {
+     "bg": "#061E20",
+     "sidebar": "#08272A",
+     "card": "#0A3034",
+     "cardHover": "#193E42",
+     "field": "#072326",
+     "border": "#2B4E51",
+     "borderStrong": "#4C6D6F",
+     "text": "#E6FBF8",
+     "textMuted": "#A7BEBD",
+     "success": "#5DD39A",
+     "successSoft": "#174A44",
+     "warning": "#FFD166",
+     "warningSoft": "#314A3C",
+     "danger": "#FFA097",
+     "dangerSoft": "#313E40",
+     "track": "#22464A",
+     "shadow": "rgba(0, 0, 0, 0.25)",
+     "shadowStrong": "rgba(0, 0, 0, 0.45)",
+     "scrim": "rgba(0, 0, 0, 0.45)",
+     "media": "#0A0B0E",
+     "paper": "#FFFFFF",
+     "paperLine": "#C9CED8",
+     "paperText": "#5F6673",
+     "diffAdd": "#174A44",
+     "diffAddStrong": "#266757",
+     "diffDel": "#313E40",
+     "diffDelStrong": "#5D4F4E"
+    },
+    "accents": {
+     "theme": {
+      "accent": "#FFA05D",
+      "onAccent": "#26180E",
+      "accentText": "#FFA463",
+      "accentSoft": "#3B463C"
+     },
+     "sky": {
+      "accent": "#6CB0FF",
+      "onAccent": "#0C1A2C",
+      "accentText": "#8DC2FF",
+      "accentSoft": "#1E4A5D"
+     },
+     "mint": {
+      "accent": "#4FD6BE",
+      "onAccent": "#082420",
+      "accentText": "#6FE0CB",
+      "accentSoft": "#185150"
+     },
+     "pink": {
+      "accent": "#FF8DB8",
+      "onAccent": "#2E0C19",
+      "accentText": "#FFA3C6",
+      "accentSoft": "#3B434E"
+     },
+     "purple": {
+      "accent": "#B49BFF",
+      "onAccent": "#1B1035",
+      "accentText": "#C4B0FF",
+      "accentSoft": "#2C455D"
+     },
+     "orange": {
+      "accent": "#FFA463",
+      "onAccent": "#2E1405",
+      "accentText": "#FFB47E",
+      "accentSoft": "#3B473D"
+     }
+    }
+   }
+  },
+  {
+   "id": "cyanotype",
+   "label": "시아노타입",
+   "desc": "청사진 파랑",
+   "native": "dark",
+   "light": {
+    "color": {
+     "bg": "#EEF1F6",
+     "sidebar": "#E5E9EE",
+     "card": "#FBFCFD",
+     "cardHover": "#F1F2F4",
+     "field": "#FBFCFD",
+     "border": "#DDDFE3",
+     "borderStrong": "#B6BAC0",
+     "text": "#152032",
+     "textMuted": "#616772",
+     "success": "#17703F",
+     "successSoft": "#E0EBE6",
+     "warning": "#8B5C00",
+     "warningSoft": "#FBF7ED",
+     "danger": "#B8322A",
+     "dangerSoft": "#F3E4E4",
+     "track": "#E6E8EB",
+     "shadow": "rgba(28, 34, 48, 0.08)",
+     "shadowStrong": "rgba(28, 34, 48, 0.16)",
+     "scrim": "rgba(28, 34, 48, 0.28)",
+     "media": "#0F1115",
+     "paper": "#FFFFFF",
+     "paperLine": "#C9CED8",
+     "paperText": "#5F6673",
+     "diffAdd": "#E0EBE6",
+     "diffAddStrong": "#B7D2C4",
+     "diffDel": "#F3E4E4",
+     "diffDelStrong": "#E7BFBE"
+    },
+    "accents": {
+     "theme": {
+      "accent": "#0077CD",
+      "onAccent": "#FFFFFF",
+      "accentText": "#0069B5",
+      "accentSoft": "#DDECF7"
+     },
+     "sky": {
+      "accent": "#1F6FD1",
+      "onAccent": "#FFFFFF",
+      "accentText": "#1A62BA",
+      "accentSoft": "#E1EBF8"
+     },
+     "mint": {
+      "accent": "#0E7C6B",
+      "onAccent": "#FFFFFF",
+      "accentText": "#0B6E5F",
+      "accentSoft": "#DFEDEB"
+     },
+     "pink": {
+      "accent": "#C4336E",
+      "onAccent": "#FFFFFF",
+      "accentText": "#B02D62",
+      "accentSoft": "#F4E4EC"
+     },
+     "purple": {
+      "accent": "#6B46C8",
+      "onAccent": "#FFFFFF",
+      "accentText": "#5F3DB5",
+      "accentSoft": "#EAE6F7"
+     },
+     "orange": {
+      "accent": "#B4520A",
+      "onAccent": "#FFFFFF",
+      "accentText": "#A14808",
+      "accentSoft": "#F2E8E0"
+     }
+    }
+   },
+   "dark": {
+    "color": {
+     "bg": "#091830",
+     "sidebar": "#0C1F3F",
+     "card": "#0E264E",
+     "cardHover": "#1D345A",
+     "field": "#0A1C39",
+     "border": "#2F4569",
+     "borderStrong": "#506383",
+     "text": "#EAF2FF",
+     "textMuted": "#ACB8CA",
+     "success": "#5DD39A",
+     "successSoft": "#1B425A",
+     "warning": "#FFD27A",
+     "warningSoft": "#354255",
+     "danger": "#FF9C93",
+     "dangerSoft": "#353656",
+     "track": "#263C61",
+     "shadow": "rgba(0, 0, 0, 0.25)",
+     "shadowStrong": "rgba(0, 0, 0, 0.45)",
+     "scrim": "rgba(0, 0, 0, 0.45)",
+     "media": "#0A0B0E",
+     "paper": "#FFFFFF",
+     "paperLine": "#C9CED8",
+     "paperText": "#5F6673",
+     "diffAdd": "#1B425A",
+     "diffAddStrong": "#296168",
+     "diffDel": "#353656",
+     "diffDelStrong": "#60485F"
+    },
+    "accents": {
+     "theme": {
+      "accent": "#8FD0FF",
+      "onAccent": "#151F26",
+      "accentText": "#8FD0FF",
+      "accentSoft": "#284871"
+     },
+     "sky": {
+      "accent": "#6CB0FF",
+      "onAccent": "#0C1A2C",
+      "accentText": "#8DC2FF",
+      "accentSoft": "#214271"
+     },
+     "mint": {
+      "accent": "#4FD6BE",
+      "onAccent": "#082420",
+      "accentText": "#6FE0CB",
+      "accentSoft": "#1B4964"
+     },
+     "pink": {
+      "accent": "#FF8DB8",
+      "onAccent": "#2E0C19",
+      "accentText": "#FFA3C6",
+      "accentSoft": "#3E3B63"
+     },
+     "purple": {
+      "accent": "#B49BFF",
+      "onAccent": "#1B1035",
+      "accentText": "#C4B0FF",
+      "accentSoft": "#2F3D71"
+     },
+     "orange": {
+      "accent": "#FFA463",
+      "onAccent": "#2E1405",
+      "accentText": "#FFB47E",
+      "accentSoft": "#3E3F52"
+     }
+    }
+   }
+  },
+  {
+   "id": "forest-slide",
+   "label": "숲 슬라이드",
+   "desc": "짙은 숲에 금빛",
+   "native": "dark",
+   "light": {
+    "color": {
+     "bg": "#F0F5F2",
+     "sidebar": "#E8EDEA",
+     "card": "#FBFCFC",
+     "cardHover": "#F1F3F2",
+     "field": "#FBFCFC",
+     "border": "#DEE1E0",
+     "borderStrong": "#B8BDBB",
+     "text": "#1C2B24",
+     "textMuted": "#606865",
+     "success": "#17703F",
+     "successSoft": "#E0EBE5",
+     "warning": "#7C6416",
+     "warningSoft": "#F8F5E8",
+     "danger": "#B8322A",
+     "dangerSoft": "#F3E4E3",
+     "track": "#E7E9E9",
+     "shadow": "rgba(28, 34, 48, 0.08)",
+     "shadowStrong": "rgba(28, 34, 48, 0.16)",
+     "scrim": "rgba(28, 34, 48, 0.28)",
+     "media": "#0F1115",
+     "paper": "#FFFFFF",
+     "paperLine": "#C9CED8",
+     "paperText": "#5F6673",
+     "diffAdd": "#E0EBE5",
+     "diffAddStrong": "#B7D2C3",
+     "diffDel": "#F3E4E3",
+     "diffDelStrong": "#E7BFBD"
+    },
+    "accents": {
+     "theme": {
+      "accent": "#8C7118",
+      "onAccent": "#FFFFFF",
+      "accentText": "#7C6416",
+      "accentSoft": "#EEEBE1"
+     },
+     "sky": {
+      "accent": "#1F6FD1",
+      "onAccent": "#FFFFFF",
+      "accentText": "#1A62BA",
+      "accentSoft": "#E1EBF7"
+     },
+     "mint": {
+      "accent": "#0E7C6B",
+      "onAccent": "#FFFFFF",
+      "accentText": "#0B6E5F",
+      "accentSoft": "#DFEDEB"
+     },
+     "pink": {
+      "accent": "#C4336E",
+      "onAccent": "#FFFFFF",
+      "accentText": "#B02D62",
+      "accentSoft": "#F4E4EB"
+     },
+     "purple": {
+      "accent": "#6B46C8",
+      "onAccent": "#FFFFFF",
+      "accentText": "#5F3DB5",
+      "accentSoft": "#EAE6F6"
+     },
+     "orange": {
+      "accent": "#B4520A",
+      "onAccent": "#FFFFFF",
+      "accentText": "#A14808",
+      "accentSoft": "#F2E8DF"
+     }
+    }
+   },
+   "dark": {
+    "color": {
+     "bg": "#0F1713",
+     "sidebar": "#141E19",
+     "card": "#18251F",
+     "cardHover": "#27332D",
+     "field": "#121B17",
+     "border": "#38443D",
+     "borderStrong": "#58635B",
+     "text": "#EEF3E8",
+     "textMuted": "#AAB1A9",
+     "success": "#5DD39A",
+     "successSoft": "#234133",
+     "warning": "#E2C158",
+     "warningSoft": "#383E28",
+     "danger": "#FF9086",
+     "dangerSoft": "#3D352F",
+     "track": "#303C35",
+     "shadow": "rgba(0, 0, 0, 0.25)",
+     "shadowStrong": "rgba(0, 0, 0, 0.45)",
+     "scrim": "rgba(0, 0, 0, 0.45)",
+     "media": "#0A0B0E",
+     "paper": "#FFFFFF",
+     "paperLine": "#C9CED8",
+     "paperText": "#5F6673",
+     "diffAdd": "#234133",
+     "diffAddStrong": "#2F6049",
+     "diffDel": "#3D352F",
+     "diffDelStrong": "#674740"
+    },
+    "accents": {
+     "theme": {
+      "accent": "#E2C158",
+      "onAccent": "#221D0D",
+      "accentText": "#E2C158",
+      "accentSoft": "#40442A"
+     },
+     "sky": {
+      "accent": "#6CB0FF",
+      "onAccent": "#0C1A2C",
+      "accentText": "#8DC2FF",
+      "accentSoft": "#29414C"
+     },
+     "mint": {
+      "accent": "#4FD6BE",
+      "onAccent": "#082420",
+      "accentText": "#6FE0CB",
+      "accentSoft": "#23483F"
+     },
+     "pink": {
+      "accent": "#FF8DB8",
+      "onAccent": "#2E0C19",
+      "accentText": "#FFA3C6",
+      "accentSoft": "#463A3E"
+     },
+     "purple": {
+      "accent": "#B49BFF",
+      "onAccent": "#1B1035",
+      "accentText": "#C4B0FF",
+      "accentSoft": "#373D4C"
+     },
+     "orange": {
+      "accent": "#FFA463",
+      "onAccent": "#2E1405",
+      "accentText": "#FFB47E",
+      "accentSoft": "#463E2D"
+     }
+    }
+   }
+  },
+  {
+   "id": "blue-hour",
+   "label": "블루 아워",
+   "desc": "해 질 녘 보라에 분홍",
+   "native": "dark",
+   "light": {
+    "color": {
+     "bg": "#EFEEF6",
+     "sidebar": "#E6E5EE",
+     "card": "#FBFBFD",
+     "cardHover": "#F1F1F4",
+     "field": "#FBFBFD",
+     "border": "#DEDDE2",
+     "borderStrong": "#B7B7C0",
+     "text": "#191730",
+     "textMuted": "#646373",
+     "success": "#17703F",
+     "successSoft": "#E0EAE6",
+     "warning": "#975200",
+     "warningSoft": "#FBF4ED",
+     "danger": "#B8322A",
+     "dangerSoft": "#F3E3E4",
+     "track": "#E7E6EB",
+     "shadow": "rgba(28, 34, 48, 0.08)",
+     "shadowStrong": "rgba(28, 34, 48, 0.16)",
+     "scrim": "rgba(28, 34, 48, 0.28)",
+     "media": "#0F1115",
+     "paper": "#FFFFFF",
+     "paperLine": "#C9CED8",
+     "paperText": "#5F6673",
+     "diffAdd": "#E0EAE6",
+     "diffAddStrong": "#B7D1C4",
+     "diffDel": "#F3E3E4",
+     "diffDelStrong": "#E7BFBE"
+    },
+    "accents": {
+     "theme": {
+      "accent": "#E6005D",
+      "onAccent": "#FFFFFF",
+      "accentText": "#C70051",
+      "accentSoft": "#F8DDEA"
+     },
+     "sky": {
+      "accent": "#1F6FD1",
+      "onAccent": "#FFFFFF",
+      "accentText": "#1A62BA",
+      "accentSoft": "#E1EAF8"
+     },
+     "mint": {
+      "accent": "#0E7C6B",
+      "onAccent": "#FFFFFF",
+      "accentText": "#0B6E5F",
+      "accentSoft": "#DFECEB"
+     },
+     "pink": {
+      "accent": "#C4336E",
+      "onAccent": "#FFFFFF",
+      "accentText": "#B02D62",
+      "accentSoft": "#F4E3EC"
+     },
+     "purple": {
+      "accent": "#6B46C8",
+      "onAccent": "#FFFFFF",
+      "accentText": "#5F3DB5",
+      "accentSoft": "#EAE5F7"
+     },
+     "orange": {
+      "accent": "#B4520A",
+      "onAccent": "#FFFFFF",
+      "accentText": "#A14808",
+      "accentSoft": "#F2E7E0"
+     }
+    }
+   },
+   "dark": {
+    "color": {
+     "bg": "#131225",
+     "sidebar": "#191830",
+     "card": "#1F1D3C",
+     "cardHover": "#2E2C49",
+     "field": "#17152C",
+     "border": "#3F3C59",
+     "borderStrong": "#5E5C75",
+     "text": "#F2EFFB",
+     "textMuted": "#ADAABB",
+     "success": "#5DD39A",
+     "successSoft": "#293A4B",
+     "warning": "#FFC27A",
+     "warningSoft": "#433746",
+     "danger": "#FF8B81",
+     "dangerSoft": "#432E47",
+     "track": "#363451",
+     "shadow": "rgba(0, 0, 0, 0.25)",
+     "shadowStrong": "rgba(0, 0, 0, 0.45)",
+     "scrim": "rgba(0, 0, 0, 0.45)",
+     "media": "#0A0B0E",
+     "paper": "#FFFFFF",
+     "paperLine": "#C9CED8",
+     "paperText": "#5F6673",
+     "diffAdd": "#293A4B",
+     "diffAddStrong": "#345B5C",
+     "diffDel": "#432E47",
+     "diffDelStrong": "#6B4253"
+    },
+    "accents": {
+     "theme": {
+      "accent": "#FF9FC6",
+      "onAccent": "#26181E",
+      "accentText": "#FF9FC6",
+      "accentSoft": "#4C3758"
+     },
+     "sky": {
+      "accent": "#6CB0FF",
+      "onAccent": "#0C1A2C",
+      "accentText": "#8DC2FF",
+      "accentSoft": "#2E3A63"
+     },
+     "mint": {
+      "accent": "#4FD6BE",
+      "onAccent": "#082420",
+      "accentText": "#6FE0CB",
+      "accentSoft": "#294256"
+     },
+     "pink": {
+      "accent": "#FF8DB8",
+      "onAccent": "#2E0C19",
+      "accentText": "#FFA3C6",
+      "accentSoft": "#4C3355"
+     },
+     "purple": {
+      "accent": "#B49BFF",
+      "onAccent": "#1B1035",
+      "accentText": "#C4B0FF",
+      "accentSoft": "#3D3663"
+     },
+     "orange": {
+      "accent": "#FFA463",
+      "onAccent": "#2E1405",
+      "accentText": "#FFB47E",
+      "accentSoft": "#4C3844"
+     }
+    }
+   }
+  },
+  {
+   "id": "lomo",
+   "label": "로모",
+   "desc": "진한 보라에 분홍",
+   "native": "dark",
+   "light": {
+    "color": {
+     "bg": "#F3EEF6",
+     "sidebar": "#EBE5EE",
+     "card": "#FCFBFD",
+     "cardHover": "#F2F1F4",
+     "field": "#FCFBFD",
+     "border": "#E0DDE3",
+     "borderStrong": "#BCB6C0",
+     "text": "#281532",
+     "textMuted": "#6C6173",
+     "success": "#17703F",
+     "successSoft": "#E1EAE6",
+     "warning": "#6B670F",
+     "warningSoft": "#FAF8E9",
+     "danger": "#B8322A",
+     "dangerSoft": "#F4E3E4",
+     "track": "#E9E6EB",
+     "shadow": "rgba(28, 34, 48, 0.08)",
+     "shadowStrong": "rgba(28, 34, 48, 0.16)",
+     "scrim": "rgba(28, 34, 48, 0.28)",
+     "media": "#0F1115",
+     "paper": "#FFFFFF",
+     "paperLine": "#C9CED8",
+     "paperText": "#5F6673",
+     "diffAdd": "#E1EAE6",
+     "diffAddStrong": "#B7D1C4",
+     "diffDel": "#F4E3E4",
+     "diffDelStrong": "#E8BFBE"
+    },
+    "accents": {
+     "theme": {
+      "accent": "#DF0089",
+      "onAccent": "#FFFFFF",
+      "accentText": "#C30078",
+      "accentSoft": "#F9DDEF"
+     },
+     "sky": {
+      "accent": "#1F6FD1",
+      "onAccent": "#FFFFFF",
+      "accentText": "#1A62BA",
+      "accentSoft": "#E1EAF8"
+     },
+     "mint": {
+      "accent": "#0E7C6B",
+      "onAccent": "#FFFFFF",
+      "accentText": "#0B6E5F",
+      "accentSoft": "#DFECEB"
+     },
+     "pink": {
+      "accent": "#C4336E",
+      "onAccent": "#FFFFFF",
+      "accentText": "#B02D62",
+      "accentSoft": "#F5E3EC"
+     },
+     "purple": {
+      "accent": "#6B46C8",
+      "onAccent": "#FFFFFF",
+      "accentText": "#5F3DB5",
+      "accentSoft": "#EBE5F7"
+     },
+     "orange": {
+      "accent": "#B4520A",
+      "onAccent": "#FFFFFF",
+      "accentText": "#A14808",
+      "accentSoft": "#F3E7E0"
+     }
+    }
+   },
+   "dark": {
+    "color": {
+     "bg": "#190B20",
+     "sidebar": "#200E2A",
+     "card": "#281234",
+     "cardHover": "#372142",
+     "field": "#1D0D26",
+     "border": "#473352",
+     "borderStrong": "#665371",
+     "text": "#F8ECFF",
+     "textMuted": "#AFA0B7",
+     "success": "#5DD39A",
+     "successSoft": "#303144",
+     "warning": "#E8E15A",
+     "warningSoft": "#47333A",
+     "danger": "#FF8A80",
+     "dangerSoft": "#4A2540",
+     "track": "#3F2A4A",
+     "shadow": "rgba(0, 0, 0, 0.25)",
+     "shadowStrong": "rgba(0, 0, 0, 0.45)",
+     "scrim": "rgba(0, 0, 0, 0.45)",
+     "media": "#0A0B0E",
+     "paper": "#FFFFFF",
+     "paperLine": "#C9CED8",
+     "paperText": "#5F6673",
+     "diffAdd": "#303144",
+     "diffAddStrong": "#3A5457",
+     "diffDel": "#4A2540",
+     "diffDelStrong": "#713B4E"
+    },
+    "accents": {
+     "theme": {
+      "accent": "#FF75CA",
+      "onAccent": "#26121E",
+      "accentText": "#FF75CA",
+      "accentSoft": "#532652"
+     },
+     "sky": {
+      "accent": "#6CB0FF",
+      "onAccent": "#0C1A2C",
+      "accentText": "#8DC2FF",
+      "accentSoft": "#36325D"
+     },
+     "mint": {
+      "accent": "#4FD6BE",
+      "onAccent": "#082420",
+      "accentText": "#6FE0CB",
+      "accentSoft": "#303950"
+     },
+     "pink": {
+      "accent": "#FF8DB8",
+      "onAccent": "#2E0C19",
+      "accentText": "#FFA3C6",
+      "accentSoft": "#532B4E"
+     },
+     "purple": {
+      "accent": "#B49BFF",
+      "onAccent": "#1B1035",
+      "accentText": "#C4B0FF",
+      "accentSoft": "#442D5D"
+     },
+     "orange": {
+      "accent": "#FFA463",
+      "onAccent": "#2E1405",
+      "accentText": "#FFB47E",
+      "accentSoft": "#532F3D"
+     }
+    }
+   }
+  },
+  {
+   "id": "warm-negative",
+   "label": "따뜻한 네거티브",
+   "desc": "갈색 필름에 살구색",
+   "native": "dark",
+   "light": {
+    "color": {
+     "bg": "#F5F1EF",
+     "sidebar": "#EDE9E7",
+     "card": "#FCFCFB",
+     "cardHover": "#F3F2F1",
+     "field": "#FCFCFB",
+     "border": "#E1E0DE",
+     "borderStrong": "#BEBAB8",
+     "text": "#2C211C",
+     "textMuted": "#6C6562",
+     "success": "#17703F",
+     "successSoft": "#E1EBE4",
+     "warning": "#905A0C",
+     "warningSoft": "#FBF4E9",
+     "danger": "#B8322A",
+     "dangerSoft": "#F4E4E2",
+     "track": "#E9E8E7",
+     "shadow": "rgba(28, 34, 48, 0.08)",
+     "shadowStrong": "rgba(28, 34, 48, 0.16)",
+     "scrim": "rgba(28, 34, 48, 0.28)",
+     "media": "#0F1115",
+     "paper": "#FFFFFF",
+     "paperLine": "#C9CED8",
+     "paperText": "#5F6673",
+     "diffAdd": "#E1EBE4",
+     "diffAddStrong": "#B7D2C3",
+     "diffDel": "#F4E4E2",
+     "diffDelStrong": "#E8BFBC"
+    },
+    "accents": {
+     "theme": {
+      "accent": "#BB5815",
+      "onAccent": "#FFFFFF",
+      "accentText": "#A64E13",
+      "accentSoft": "#F4E8DF"
+     },
+     "sky": {
+      "accent": "#1F6FD1",
+      "onAccent": "#FFFFFF",
+      "accentText": "#1A62BA",
+      "accentSoft": "#E1EBF6"
+     },
+     "mint": {
+      "accent": "#0E7C6B",
+      "onAccent": "#FFFFFF",
+      "accentText": "#0B6E5F",
+      "accentSoft": "#DFEDEA"
+     },
+     "pink": {
+      "accent": "#C4336E",
+      "onAccent": "#FFFFFF",
+      "accentText": "#B02D62",
+      "accentSoft": "#F5E4EA"
+     },
+     "purple": {
+      "accent": "#6B46C8",
+      "onAccent": "#FFFFFF",
+      "accentText": "#5F3DB5",
+      "accentSoft": "#EBE6F5"
+     },
+     "orange": {
+      "accent": "#B4520A",
+      "onAccent": "#FFFFFF",
+      "accentText": "#A14808",
+      "accentSoft": "#F3E8DE"
+     }
+    }
+   },
+   "dark": {
+    "color": {
+     "bg": "#1D1612",
+     "sidebar": "#261C18",
+     "card": "#2E231D",
+     "cardHover": "#3C312B",
+     "field": "#221A15",
+     "border": "#4C413A",
+     "borderStrong": "#6A6057",
+     "text": "#F7EDE0",
+     "textMuted": "#B9AFA7",
+     "success": "#5DD39A",
+     "successSoft": "#363F31",
+     "warning": "#F2B864",
+     "warningSoft": "#4D3B28",
+     "danger": "#FF938A",
+     "dangerSoft": "#4F332D",
+     "track": "#443932",
+     "shadow": "rgba(0, 0, 0, 0.25)",
+     "shadowStrong": "rgba(0, 0, 0, 0.45)",
+     "scrim": "rgba(0, 0, 0, 0.45)",
+     "media": "#0A0B0E",
+     "paper": "#FFFFFF",
+     "paperLine": "#C9CED8",
+     "paperText": "#5F6673",
+     "diffAdd": "#363F31",
+     "diffAddStrong": "#3E5F48",
+     "diffDel": "#4F332D",
+     "diffDelStrong": "#75463F"
+    },
+    "accents": {
+     "theme": {
+      "accent": "#F0A979",
+      "onAccent": "#241912",
+      "accentText": "#F0A979",
+      "accentSoft": "#553E2F"
+     },
+     "sky": {
+      "accent": "#6CB0FF",
+      "onAccent": "#0C1A2C",
+      "accentText": "#8DC2FF",
+      "accentSoft": "#3A3F4A"
+     },
+     "mint": {
+      "accent": "#4FD6BE",
+      "onAccent": "#082420",
+      "accentText": "#6FE0CB",
+      "accentSoft": "#35473D"
+     },
+     "pink": {
+      "accent": "#FF8DB8",
+      "onAccent": "#2E0C19",
+      "accentText": "#FFA3C6",
+      "accentSoft": "#58383C"
+     },
+     "purple": {
+      "accent": "#B49BFF",
+      "onAccent": "#1B1035",
+      "accentText": "#C4B0FF",
+      "accentSoft": "#493B4A"
+     },
+     "orange": {
+      "accent": "#FFA463",
+      "onAccent": "#2E1405",
+      "accentText": "#FFB47E",
+      "accentSoft": "#583D2B"
+     }
+    }
+   }
+  },
+  {
+   "id": "silver-gelatin",
+   "label": "은염 인화",
+   "desc": "흑백 사진의 은빛",
+   "native": "dark",
+   "light": {
+    "color": {
+     "bg": "#F3F3F1",
+     "sidebar": "#EBEBE9",
+     "card": "#FCFCFC",
+     "cardHover": "#F2F2F2",
+     "field": "#FCFCFC",
+     "border": "#E0E0E0",
+     "borderStrong": "#BCBBBA",
+     "text": "#262421",
+     "textMuted": "#676664",
+     "success": "#17703F",
+     "successSoft": "#E1EBE5",
+     "warning": "#7B6333",
+     "warningSoft": "#F8F6F1",
+     "danger": "#B8322A",
+     "dangerSoft": "#F4E4E3",
+     "track": "#E9E9E8",
+     "shadow": "rgba(28, 34, 48, 0.08)",
+     "shadowStrong": "rgba(28, 34, 48, 0.16)",
+     "scrim": "rgba(28, 34, 48, 0.28)",
+     "media": "#0F1115",
+     "paper": "#FFFFFF",
+     "paperLine": "#C9CED8",
+     "paperText": "#5F6673",
+     "diffAdd": "#E1EBE5",
+     "diffAddStrong": "#B7D2C3",
+     "diffDel": "#F4E4E3",
+     "diffDelStrong": "#E8BFBD"
+    },
+    "accents": {
+     "theme": {
+      "accent": "#8C713B",
+      "onAccent": "#FFFFFF",
+      "accentText": "#7C6434",
+      "accentSoft": "#EFEBE5"
+     },
+     "sky": {
+      "accent": "#1F6FD1",
+      "onAccent": "#FFFFFF",
+      "accentText": "#1A62BA",
+      "accentSoft": "#E1EBF7"
+     },
+     "mint": {
+      "accent": "#0E7C6B",
+      "onAccent": "#FFFFFF",
+      "accentText": "#0B6E5F",
+      "accentSoft": "#DFEDEB"
+     },
+     "pink": {
+      "accent": "#C4336E",
+      "onAccent": "#FFFFFF",
+      "accentText": "#B02D62",
+      "accentSoft": "#F5E4EB"
+     },
+     "purple": {
+      "accent": "#6B46C8",
+      "onAccent": "#FFFFFF",
+      "accentText": "#5F3DB5",
+      "accentSoft": "#EBE6F6"
+     },
+     "orange": {
+      "accent": "#B4520A",
+      "onAccent": "#FFFFFF",
+      "accentText": "#A14808",
+      "accentSoft": "#F3E8DF"
+     }
+    }
+   },
+   "dark": {
+    "color": {
+     "bg": "#0F0E0D",
+     "sidebar": "#141211",
+     "card": "#181715",
+     "cardHover": "#272623",
+     "field": "#12110F",
+     "border": "#383633",
+     "borderStrong": "#585651",
+     "text": "#EEE8DC",
+     "textMuted": "#A9A59D",
+     "success": "#5DD39A",
+     "successSoft": "#23352A",
+     "warning": "#D8C6A2",
+     "warningSoft": "#37332C",
+     "danger": "#FF8A80",
+     "dangerSoft": "#3D2926",
+     "track": "#302E2B",
+     "shadow": "rgba(0, 0, 0, 0.25)",
+     "shadowStrong": "rgba(0, 0, 0, 0.45)",
+     "scrim": "rgba(0, 0, 0, 0.45)",
+     "media": "#0A0B0E",
+     "paper": "#FFFFFF",
+     "paperLine": "#C9CED8",
+     "paperText": "#5F6673",
+     "diffAdd": "#23352A",
+     "diffAddStrong": "#2F5742",
+     "diffDel": "#3D2926",
+     "diffDelStrong": "#673E39"
+    },
+    "accents": {
+     "theme": {
+      "accent": "#D8C6A2",
+      "onAccent": "#201E18",
+      "accentText": "#D8C6A2",
+      "accentSoft": "#3E3A31"
+     },
+     "sky": {
+      "accent": "#6CB0FF",
+      "onAccent": "#0C1A2C",
+      "accentText": "#8DC2FF",
+      "accentSoft": "#293644"
+     },
+     "mint": {
+      "accent": "#4FD6BE",
+      "onAccent": "#082420",
+      "accentText": "#6FE0CB",
+      "accentSoft": "#233D37"
+     },
+     "pink": {
+      "accent": "#FF8DB8",
+      "onAccent": "#2E0C19",
+      "accentText": "#FFA3C6",
+      "accentSoft": "#462F36"
+     },
+     "purple": {
+      "accent": "#B49BFF",
+      "onAccent": "#1B1035",
+      "accentText": "#C4B0FF",
+      "accentSoft": "#373144"
+     },
+     "orange": {
+      "accent": "#FFA463",
+      "onAccent": "#2E1405",
+      "accentText": "#FFB47E",
+      "accentSoft": "#463325"
+     }
+    }
+   }
+  },
+  {
+   "id": "safelight",
+   "label": "안전등",
+   "desc": "암실의 붉은 빛",
+   "native": "dark",
+   "light": {
+    "color": {
+     "bg": "#F6EEEE",
+     "sidebar": "#EEE5E5",
+     "card": "#FDFBFB",
+     "cardHover": "#F4F1F1",
+     "field": "#FDFBFB",
+     "border": "#E3DDDD",
+     "borderStrong": "#C0B6B6",
+     "text": "#321515",
+     "textMuted": "#746262",
+     "success": "#17703F",
+     "successSoft": "#E1EAE4",
+     "warning": "#B93B00",
+     "warningSoft": "#FDEFEA",
+     "danger": "#B8322A",
+     "dangerSoft": "#F5E3E2",
+     "track": "#EBE6E6",
+     "shadow": "rgba(28, 34, 48, 0.08)",
+     "shadowStrong": "rgba(28, 34, 48, 0.16)",
+     "scrim": "rgba(28, 34, 48, 0.28)",
+     "media": "#0F1115",
+     "paper": "#FFFFFF",
+     "paperLine": "#C9CED8",
+     "paperText": "#5F6673",
+     "diffAdd": "#E1EAE4",
+     "diffAddStrong": "#B8D1C3",
+     "diffDel": "#F5E3E2",
+     "diffDelStrong": "#E8BFBC"
+    },
+    "accents": {
+     "theme": {
+      "accent": "#DC3400",
+      "onAccent": "#FFFFFF",
+      "accentText": "#C22E00",
+      "accentSoft": "#F9E3DD"
+     },
+     "sky": {
+      "accent": "#1F6FD1",
+      "onAccent": "#FFFFFF",
+      "accentText": "#1A62BA",
+      "accentSoft": "#E2EAF6"
+     },
+     "mint": {
+      "accent": "#0E7C6B",
+      "onAccent": "#FFFFFF",
+      "accentText": "#0B6E5F",
+      "accentSoft": "#E0ECEA"
+     },
+     "pink": {
+      "accent": "#C4336E",
+      "onAccent": "#FFFFFF",
+      "accentText": "#B02D62",
+      "accentSoft": "#F6E3EA"
+     },
+     "purple": {
+      "accent": "#6B46C8",
+      "onAccent": "#FFFFFF",
+      "accentText": "#5F3DB5",
+      "accentSoft": "#EBE5F5"
+     },
+     "orange": {
+      "accent": "#B4520A",
+      "onAccent": "#FFFFFF",
+      "accentText": "#A14808",
+      "accentSoft": "#F4E7DE"
+     }
+    }
+   },
+   "dark": {
+    "color": {
+     "bg": "#140808",
+     "sidebar": "#1E0C0B",
+     "card": "#27100E",
+     "cardHover": "#361613",
+     "field": "#1A0A0A",
+     "border": "#471E19",
+     "borderStrong": "#682B23",
+     "text": "#FFA89B",
+     "textMuted": "#C79992",
+     "success": "#5DD39A",
+     "successSoft": "#302F24",
+     "warning": "#FF9A6B",
+     "warningSoft": "#4A261D",
+     "danger": "#FF8A80",
+     "dangerSoft": "#4A2420",
+     "track": "#3F1A16",
+     "shadow": "rgba(0, 0, 0, 0.25)",
+     "shadowStrong": "rgba(0, 0, 0, 0.45)",
+     "scrim": "rgba(0, 0, 0, 0.45)",
+     "media": "#0A0B0E",
+     "paper": "#FFFFFF",
+     "paperLine": "#C9CED8",
+     "paperText": "#5F6673",
+     "diffAdd": "#302F24",
+     "diffAddStrong": "#39523E",
+     "diffDel": "#4A2420",
+     "diffDelStrong": "#703935"
+    },
+    "accents": {
+     "theme": {
+      "accent": "#FFB199",
+      "onAccent": "#261B17",
+      "accentText": "#FFB199",
+      "accentSoft": "#52302A"
+     },
+     "sky": {
+      "accent": "#6CB0FF",
+      "onAccent": "#0C1A2C",
+      "accentText": "#8DC2FF",
+      "accentSoft": "#35303E"
+     },
+     "mint": {
+      "accent": "#4FD6BE",
+      "onAccent": "#082420",
+      "accentText": "#6FE0CB",
+      "accentSoft": "#2F3831"
+     },
+     "pink": {
+      "accent": "#FF8DB8",
+      "onAccent": "#2E0C19",
+      "accentText": "#FFA3C6",
+      "accentSoft": "#522930"
+     },
+     "purple": {
+      "accent": "#B49BFF",
+      "onAccent": "#1B1035",
+      "accentText": "#C4B0FF",
+      "accentSoft": "#432C3E"
+     },
+     "orange": {
+      "accent": "#FFA463",
+      "onAccent": "#2E1405",
+      "accentText": "#FFB47E",
+      "accentSoft": "#522E1F"
+     }
+    }
+   }
+  },
+  {
+   "id": "midnight",
+   "label": "한밤",
+   "desc": "새까만 바탕에 민트",
+   "native": "dark",
+   "light": {
+    "color": {
+     "bg": "#F2F2F2",
+     "sidebar": "#EAEAEA",
+     "card": "#FCFCFC",
+     "cardHover": "#F2F2F2",
+     "field": "#FCFCFC",
+     "border": "#E0E0E0",
+     "borderStrong": "#BBBBBB",
+     "text": "#242424",
+     "textMuted": "#666666",
+     "success": "#17703F",
+     "successSoft": "#E1EBE5",
+     "warning": "#875F09",
+     "warningSoft": "#FBF5E9",
+     "danger": "#B8322A",
+     "dangerSoft": "#F4E4E3",
+     "track": "#E9E9E9",
+     "shadow": "rgba(28, 34, 48, 0.08)",
+     "shadowStrong": "rgba(28, 34, 48, 0.16)",
+     "scrim": "rgba(28, 34, 48, 0.28)",
+     "media": "#0F1115",
+     "paper": "#FFFFFF",
+     "paperLine": "#C9CED8",
+     "paperText": "#5F6673",
+     "diffAdd": "#E1EBE5",
+     "diffAddStrong": "#B7D2C3",
+     "diffDel": "#F4E4E3",
+     "diffDelStrong": "#E8BFBD"
+    },
+    "accents": {
+     "theme": {
+      "accent": "#208366",
+      "onAccent": "#FFFFFF",
+      "accentText": "#1C745A",
+      "accentSoft": "#E2EDEA"
+     },
+     "sky": {
+      "accent": "#1F6FD1",
+      "onAccent": "#FFFFFF",
+      "accentText": "#1A62BA",
+      "accentSoft": "#E1EBF7"
+     },
+     "mint": {
+      "accent": "#0E7C6B",
+      "onAccent": "#FFFFFF",
+      "accentText": "#0B6E5F",
+      "accentSoft": "#DFEDEB"
+     },
+     "pink": {
+      "accent": "#C4336E",
+      "onAccent": "#FFFFFF",
+      "accentText": "#B02D62",
+      "accentSoft": "#F5E4EB"
+     },
+     "purple": {
+      "accent": "#6B46C8",
+      "onAccent": "#FFFFFF",
+      "accentText": "#5F3DB5",
+      "accentSoft": "#EBE6F6"
+     },
+     "orange": {
+      "accent": "#B4520A",
+      "onAccent": "#FFFFFF",
+      "accentText": "#A14808",
+      "accentSoft": "#F3E8DF"
+     }
+    }
+   },
+   "dark": {
+    "color": {
+     "bg": "#000000",
+     "sidebar": "#0A0A0A",
+     "card": "#141414",
+     "cardHover": "#242424",
+     "field": "#060606",
+     "border": "#373737",
+     "borderStrong": "#5A5A5A",
+     "text": "#FFFFFF",
+     "textMuted": "#AAAAAA",
+     "success": "#5DD39A",
+     "successSoft": "#203329",
+     "warning": "#F4C35A",
+     "warningSoft": "#38301F",
+     "danger": "#FF8A80",
+     "dangerSoft": "#3A2725",
+     "track": "#2E2E2E",
+     "shadow": "rgba(0, 0, 0, 0.25)",
+     "shadowStrong": "rgba(0, 0, 0, 0.45)",
+     "scrim": "rgba(0, 0, 0, 0.45)",
+     "media": "#0A0B0E",
+     "paper": "#FFFFFF",
+     "paperLine": "#C9CED8",
+     "paperText": "#5F6673",
+     "diffAdd": "#203329",
+     "diffAddStrong": "#2D5542",
+     "diffDel": "#3A2725",
+     "diffDelStrong": "#643C39"
+    },
+    "accents": {
+     "theme": {
+      "accent": "#7EE0C3",
+      "onAccent": "#13221D",
+      "accentText": "#7EE0C3",
+      "accentSoft": "#293D37"
+     },
+     "sky": {
+      "accent": "#6CB0FF",
+      "onAccent": "#0C1A2C",
+      "accentText": "#8DC2FF",
+      "accentSoft": "#263343"
+     },
+     "mint": {
+      "accent": "#4FD6BE",
+      "onAccent": "#082420",
+      "accentText": "#6FE0CB",
+      "accentSoft": "#203B36"
+     },
+     "pink": {
+      "accent": "#FF8DB8",
+      "onAccent": "#2E0C19",
+      "accentText": "#FFA3C6",
+      "accentSoft": "#432C35"
+     },
+     "purple": {
+      "accent": "#B49BFF",
+      "onAccent": "#1B1035",
+      "accentText": "#C4B0FF",
+      "accentSoft": "#342F43"
+     },
+     "orange": {
+      "accent": "#FFA463",
+      "onAccent": "#2E1405",
+      "accentText": "#FFB47E",
+      "accentSoft": "#433124"
+     }
+    }
+   }
+  },
+  {
+   "id": "frost",
+   "label": "서리",
+   "desc": "맑은 하늘빛 흰색",
+   "native": "light",
+   "light": {
+    "color": {
+     "bg": "#ECF0F6",
+     "sidebar": "#E3E7ED",
+     "card": "#FAFBFD",
+     "cardHover": "#F0F1F3",
+     "field": "#FAFBFD",
+     "border": "#DCDDE0",
+     "borderStrong": "#B4B6BA",
+     "text": "#12161D",
+     "textMuted": "#64666C",
+     "success": "#17703F",
+     "successSoft": "#DFEAE6",
+     "warning": "#885E00",
+     "warningSoft": "#EDE8DF",
+     "danger": "#B8322A",
+     "dangerSoft": "#F2E3E4",
+     "track": "#E5E6E9",
+     "shadow": "rgba(28, 34, 48, 0.08)",
+     "shadowStrong": "rgba(28, 34, 48, 0.16)",
+     "scrim": "rgba(28, 34, 48, 0.28)",
+     "media": "#0F1115",
+     "paper": "#FFFFFF",
+     "paperLine": "#C9CED8",
+     "paperText": "#5F6673",
+     "diffAdd": "#DFEAE6",
+     "diffAddStrong": "#B6D1C4",
+     "diffDel": "#F2E3E4",
+     "diffDelStrong": "#E6BFBE"
+    },
+    "accents": {
+     "theme": {
+      "accent": "#265AB6",
+      "onAccent": "#FFFFFF",
+      "accentText": "#265AB6",
+      "accentSoft": "#E1E8F4"
+     },
+     "sky": {
+      "accent": "#1F6FD1",
+      "onAccent": "#FFFFFF",
+      "accentText": "#1A62BA",
+      "accentSoft": "#E0EAF8"
+     },
+     "mint": {
+      "accent": "#0E7C6B",
+      "onAccent": "#FFFFFF",
+      "accentText": "#0B6E5F",
+      "accentSoft": "#DEECEB"
+     },
+     "pink": {
+      "accent": "#C4336E",
+      "onAccent": "#FFFFFF",
+      "accentText": "#B02D62",
+      "accentSoft": "#F4E3EC"
+     },
+     "purple": {
+      "accent": "#6B46C8",
+      "onAccent": "#FFFFFF",
+      "accentText": "#5F3DB5",
+      "accentSoft": "#E9E5F7"
+     },
+     "orange": {
+      "accent": "#B4520A",
+      "onAccent": "#FFFFFF",
+      "accentText": "#A14808",
+      "accentSoft": "#F2E7E0"
+     }
+    }
+   },
+   "dark": {
+    "color": {
+     "bg": "#13171C",
+     "sidebar": "#191E24",
+     "card": "#1F252D",
+     "cardHover": "#2D333B",
+     "field": "#171B21",
+     "border": "#3E434B",
+     "borderStrong": "#5C6269",
+     "text": "#ECF0F6",
+     "textMuted": "#ADB2B8",
+     "success": "#5DD39A",
+     "successSoft": "#29413E",
+     "warning": "#EBA300",
+     "warningSoft": "#302E26",
+     "danger": "#FF938A",
+     "dangerSoft": "#43353A",
+     "track": "#363B43",
+     "shadow": "rgba(0, 0, 0, 0.25)",
+     "shadowStrong": "rgba(0, 0, 0, 0.45)",
+     "scrim": "rgba(0, 0, 0, 0.45)",
+     "media": "#0A0B0E",
+     "paper": "#FFFFFF",
+     "paperLine": "#C9CED8",
+     "paperText": "#5F6673",
+     "diffAdd": "#29413E",
+     "diffAddStrong": "#346052",
+     "diffDel": "#43353A",
+     "diffDelStrong": "#6B4749"
+    },
+    "accents": {
+     "theme": {
+      "accent": "#457AD8",
+      "onAccent": "#060E1B",
+      "accentText": "#93B2E8",
+      "accentSoft": "#27364F"
+     },
+     "sky": {
+      "accent": "#6CB0FF",
+      "onAccent": "#0C1A2C",
+      "accentText": "#8DC2FF",
+      "accentSoft": "#2E4157"
+     },
+     "mint": {
+      "accent": "#4FD6BE",
+      "onAccent": "#082420",
+      "accentText": "#6FE0CB",
+      "accentSoft": "#29484A"
+     },
+     "pink": {
+      "accent": "#FF8DB8",
+      "onAccent": "#2E0C19",
+      "accentText": "#FFA3C6",
+      "accentSoft": "#4C3A49"
+     },
+     "purple": {
+      "accent": "#B49BFF",
+      "onAccent": "#1B1035",
+      "accentText": "#C4B0FF",
+      "accentSoft": "#3D3D57"
+     },
+     "orange": {
+      "accent": "#FFA463",
+      "onAccent": "#2E1405",
+      "accentText": "#FFB47E",
+      "accentSoft": "#4C3E38"
+     }
+    }
+   }
+  },
+  {
+   "id": "contact-sheet",
+   "label": "컨택트 시트",
+   "desc": "인화지 흰색에 붉은 연필",
+   "native": "light",
+   "light": {
+    "color": {
+     "bg": "#F7F5F0",
+     "sidebar": "#EEECE8",
+     "card": "#FDFCFB",
+     "cardHover": "#F3F2F1",
+     "field": "#FDFCFB",
+     "border": "#E0DFDE",
+     "borderStrong": "#BAB9B9",
+     "text": "#1C1C1E",
+     "textMuted": "#666667",
+     "success": "#17703F",
+     "successSoft": "#E1EBE4",
+     "warning": "#8D5D0E",
+     "warningSoft": "#F3EBDF",
+     "danger": "#B8322A",
+     "dangerSoft": "#F5E4E2",
+     "track": "#E9E8E7",
+     "shadow": "rgba(28, 34, 48, 0.08)",
+     "shadowStrong": "rgba(28, 34, 48, 0.16)",
+     "scrim": "rgba(28, 34, 48, 0.28)",
+     "media": "#0F1115",
+     "paper": "#FFFFFF",
+     "paperLine": "#C9CED8",
+     "paperText": "#5F6673",
+     "diffAdd": "#E1EBE4",
+     "diffAddStrong": "#B8D2C3",
+     "diffDel": "#F5E4E2",
+     "diffDelStrong": "#E8BFBC"
+    },
+    "accents": {
+     "theme": {
+      "accent": "#CA3D1A",
+      "onAccent": "#FFFFFF",
+      "accentText": "#BB3818",
+      "accentSoft": "#F7E5E0"
+     },
+     "sky": {
+      "accent": "#1F6FD1",
+      "onAccent": "#FFFFFF",
+      "accentText": "#1A62BA",
+      "accentSoft": "#E2EBF6"
+     },
+     "mint": {
+      "accent": "#0E7C6B",
+      "onAccent": "#FFFFFF",
+      "accentText": "#0B6E5F",
+      "accentSoft": "#E0EDEA"
+     },
+     "pink": {
+      "accent": "#C4336E",
+      "onAccent": "#FFFFFF",
+      "accentText": "#B02D62",
+      "accentSoft": "#F6E4EA"
+     },
+     "purple": {
+      "accent": "#6B46C8",
+      "onAccent": "#FFFFFF",
+      "accentText": "#5F3DB5",
+      "accentSoft": "#EBE6F5"
+     },
+     "orange": {
+      "accent": "#B4520A",
+      "onAccent": "#FFFFFF",
+      "accentText": "#A14808",
+      "accentSoft": "#F4E8DE"
+     }
+    }
+   },
+   "dark": {
+    "color": {
+     "bg": "#1B1914",
+     "sidebar": "#24211A",
+     "card": "#2C2920",
+     "cardHover": "#3A372F",
+     "field": "#201E18",
+     "border": "#4A483F",
+     "borderStrong": "#69665E",
+     "text": "#F7F5F0",
+     "textMuted": "#B8B6B0",
+     "success": "#5DD39A",
+     "successSoft": "#344434",
+     "warning": "#ECAA3C",
+     "warningSoft": "#40341D",
+     "danger": "#FF9B92",
+     "dangerSoft": "#4E392F",
+     "track": "#423F37",
+     "shadow": "rgba(0, 0, 0, 0.25)",
+     "shadowStrong": "rgba(0, 0, 0, 0.45)",
+     "scrim": "rgba(0, 0, 0, 0.45)",
+     "media": "#0A0B0E",
+     "paper": "#FFFFFF",
+     "paperLine": "#C9CED8",
+     "paperText": "#5F6673",
+     "diffAdd": "#344434",
+     "diffAddStrong": "#3D6349",
+     "diffDel": "#4E392F",
+     "diffDelStrong": "#744A41"
+    },
+    "accents": {
+     "theme": {
+      "accent": "#E2441D",
+      "onAccent": "#1E0904",
+      "accentText": "#F1A390",
+      "accentSoft": "#502E1F"
+     },
+     "sky": {
+      "accent": "#6CB0FF",
+      "onAccent": "#0C1A2C",
+      "accentText": "#8DC2FF",
+      "accentSoft": "#39444D"
+     },
+     "mint": {
+      "accent": "#4FD6BE",
+      "onAccent": "#082420",
+      "accentText": "#6FE0CB",
+      "accentSoft": "#334C40"
+     },
+     "pink": {
+      "accent": "#FF8DB8",
+      "onAccent": "#2E0C19",
+      "accentText": "#FFA3C6",
+      "accentSoft": "#563D3E"
+     },
+     "purple": {
+      "accent": "#B49BFF",
+      "onAccent": "#1B1035",
+      "accentText": "#C4B0FF",
+      "accentSoft": "#47404D"
+     },
+     "orange": {
+      "accent": "#FFA463",
+      "onAccent": "#2E1405",
+      "accentText": "#FFB47E",
+      "accentSoft": "#56422D"
+     }
+    }
+   }
+  },
+  {
+   "id": "polaroid",
+   "label": "폴라로이드",
+   "desc": "크림색 종이",
+   "native": "light",
+   "light": {
+    "color": {
+     "bg": "#FCF9F1",
+     "sidebar": "#F4F1E9",
+     "card": "#FEFEFC",
+     "cardHover": "#F4F4F2",
+     "field": "#FEFEFC",
+     "border": "#E2E2E0",
+     "borderStrong": "#BEBDBB",
+     "text": "#2A2522",
+     "textMuted": "#6A6764",
+     "success": "#17703F",
+     "successSoft": "#E2EDE5",
+     "warning": "#88610C",
+     "warningSoft": "#F4EEE0",
+     "danger": "#B8322A",
+     "dangerSoft": "#F6E6E3",
+     "track": "#EBEAE8",
+     "shadow": "rgba(28, 34, 48, 0.08)",
+     "shadowStrong": "rgba(28, 34, 48, 0.16)",
+     "scrim": "rgba(28, 34, 48, 0.28)",
+     "media": "#0F1115",
+     "paper": "#FFFFFF",
+     "paperLine": "#C9CED8",
+     "paperText": "#5F6673",
+     "diffAdd": "#E2EDE5",
+     "diffAddStrong": "#B9D3C3",
+     "diffDel": "#F6E6E3",
+     "diffDelStrong": "#E9C1BD"
+    },
+    "accents": {
+     "theme": {
+      "accent": "#C64E36",
+      "onAccent": "#FFFFFF",
+      "accentText": "#B14631",
+      "accentSoft": "#F7E9E4"
+     },
+     "sky": {
+      "accent": "#1F6FD1",
+      "onAccent": "#FFFFFF",
+      "accentText": "#1A62BA",
+      "accentSoft": "#E3EDF7"
+     },
+     "mint": {
+      "accent": "#0E7C6B",
+      "onAccent": "#FFFFFF",
+      "accentText": "#0B6E5F",
+      "accentSoft": "#E1EEEB"
+     },
+     "pink": {
+      "accent": "#C4336E",
+      "onAccent": "#FFFFFF",
+      "accentText": "#B02D62",
+      "accentSoft": "#F7E6EB"
+     },
+     "purple": {
+      "accent": "#6B46C8",
+      "onAccent": "#FFFFFF",
+      "accentText": "#5F3DB5",
+      "accentSoft": "#ECE8F6"
+     },
+     "orange": {
+      "accent": "#B4520A",
+      "onAccent": "#FFFFFF",
+      "accentText": "#A14808",
+      "accentSoft": "#F5E9DF"
+     }
+    }
+   },
+   "dark": {
+    "color": {
+     "bg": "#1F1B11",
+     "sidebar": "#282316",
+     "card": "#322B1B",
+     "cardHover": "#40392A",
+     "field": "#252014",
+     "border": "#504A3B",
+     "borderStrong": "#6F695B",
+     "text": "#FCF9F1",
+     "textMuted": "#BBB8AE",
+     "success": "#5DD39A",
+     "successSoft": "#39462F",
+     "warning": "#ECAD25",
+     "warningSoft": "#453719",
+     "danger": "#FF9E96",
+     "dangerSoft": "#533A2B",
+     "track": "#484233",
+     "shadow": "rgba(0, 0, 0, 0.25)",
+     "shadowStrong": "rgba(0, 0, 0, 0.45)",
+     "scrim": "rgba(0, 0, 0, 0.45)",
+     "media": "#0A0B0E",
+     "paper": "#FFFFFF",
+     "paperLine": "#C9CED8",
+     "paperText": "#5F6673",
+     "diffAdd": "#39462F",
+     "diffAddStrong": "#416446",
+     "diffDel": "#533A2B",
+     "diffDelStrong": "#784B3D"
+    },
+    "accents": {
+     "theme": {
+      "accent": "#CC5A44",
+      "onAccent": "#1E0C08",
+      "accentText": "#E5AB9F",
+      "accentSoft": "#513423"
+     },
+     "sky": {
+      "accent": "#6CB0FF",
+      "onAccent": "#0C1A2C",
+      "accentText": "#8DC2FF",
+      "accentSoft": "#3E4649"
+     },
+     "mint": {
+      "accent": "#4FD6BE",
+      "onAccent": "#082420",
+      "accentText": "#6FE0CB",
+      "accentSoft": "#384D3C"
+     },
+     "pink": {
+      "accent": "#FF8DB8",
+      "onAccent": "#2E0C19",
+      "accentText": "#FFA3C6",
+      "accentSoft": "#5B3F3A"
+     },
+     "purple": {
+      "accent": "#B49BFF",
+      "onAccent": "#1B1035",
+      "accentText": "#C4B0FF",
+      "accentSoft": "#4C4149"
+     },
+     "orange": {
+      "accent": "#FFA463",
+      "onAccent": "#2E1405",
+      "accentText": "#FFB47E",
+      "accentSoft": "#5B4329"
+     }
+    }
+   }
+  }
+ ]
+}

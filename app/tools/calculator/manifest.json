@@ -1,0 +1,17 @@
+{
+  "id": "calculator",
+  "name": "계산기",
+  "description": "일반·공학 계산기와 퍼센트 계산기(○의 ○%는? ○는 몇 %? ○가 ○로 변하면? ○% 늘면·줄면?)를 바로 씁니다. 키보드로도 입력돼요.",
+  "category": "etc",
+  "inputs": [],
+  "inputs_optional": true,
+  "instant": true,
+  "multi": false,
+  "batch": "each",
+  "engines": [],
+  "tier": 3,
+  "order": 2,
+  "output_task": "계산",
+  "keywords": ["계산기", "계산", "공학용", "공학 계산기", "공학용 계산기", "일반 계산기", "사칙연산", "퍼센트", "퍼센트 계산기", "백분율", "몇 퍼센트", "증가율", "감소율", "변화율", "할인", "할인율", "인상", "sin", "cos", "log", "제곱근", "calculator"],
+  "options": []
+}

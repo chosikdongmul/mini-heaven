@@ -1,0 +1,43 @@
+{
+  "id": "qr_code",
+  "name": "QR코드",
+  "description": "글이나 링크로 QR코드 그림을 만들거나, QR코드 사진을 넣어 안의 글을 읽습니다.",
+  "category": "etc",
+  "inputs": ["image/*"],
+  "inputs_optional": true,
+  "multi": true,
+  "batch": "each",
+  "engines": [],
+  "tier": 2,
+  "order": 1,
+  "output_task": "QR",
+  "keywords": ["qr", "큐알", "qr코드", "바코드", "링크", "만들기", "읽기", "스캔"],
+  "options": [
+    {
+      "id": "mode", "type": "select", "label": "할 일", "default": "make",
+      "choices": [
+        {"value": "make", "label": "만들기"},
+        {"value": "read", "label": "읽기 (사진 넣기)"}
+      ]
+    },
+    {"id": "text", "type": "text", "label": "담을 글·링크", "default": "", "when": {"mode": ["make"]}},
+    {
+      "id": "size", "type": "select", "label": "크기", "default": "600", "when": {"mode": ["make"]},
+      "choices": [
+        {"value": "300", "label": "작게"},
+        {"value": "600", "label": "보통"},
+        {"value": "1200", "label": "인쇄용"}
+      ]
+    },
+    {
+      "id": "color", "type": "select", "label": "색", "default": "#111111", "when": {"mode": ["make"]},
+      "choices": [
+        {"value": "#111111", "label": "검정"},
+        {"value": "#1d4fb8", "label": "파랑"},
+        {"value": "#0f7a5c", "label": "초록"},
+        {"value": "#b3261e", "label": "빨강"}
+      ]
+    },
+    {"id": "logo", "type": "image", "label": "가운데 로고", "default": ""}
+  ]
+}

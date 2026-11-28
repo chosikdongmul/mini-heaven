@@ -1,0 +1,23 @@
+{
+  "id": "image_privacy",
+  "name": "개인정보 지우기",
+  "description": "사진에 숨어 있는 찍은 장소(GPS)나 기기·날짜 정보를 지웁니다. JPG는 화질 손실 없이 정보만 뺍니다.",
+  "category": "image",
+  "inputs": ["image/*"],
+  "multi": true,
+  "batch": "each",
+  "engines": [],
+  "tier": 2,
+  "order": 4,
+  "output_task": "정보삭제",
+  "keywords": ["개인정보", "위치", "gps", "exif", "메타데이터", "촬영 정보", "지우기", "삭제", "사생활"],
+  "options": [
+    {
+      "id": "what", "type": "select", "label": "지울 정보", "default": "location",
+      "choices": [
+        {"value": "location", "label": "찍은 장소(GPS)만"},
+        {"value": "all", "label": "모든 촬영 정보"}
+      ]
+    }
+  ]
+}

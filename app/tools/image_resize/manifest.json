@@ -1,0 +1,35 @@
+{
+  "id": "image_resize",
+  "name": "용량·크기 줄이기",
+  "description": "사진의 크기나 용량을 줄입니다. 카톡·메일로 보내기 좋게 만들 때 씁니다.",
+  "category": "image",
+  "inputs": ["image/*"],
+  "multi": true,
+  "batch": "each",
+  "engines": [],
+  "tier": 1,
+  "order": 2,
+  "output_task": "줄이기",
+  "keywords": ["이미지", "사진", "크기", "용량", "줄이기", "리사이즈", "resize", "압축", "해상도"],
+  "options": [
+    {
+      "id": "mode", "type": "select", "label": "줄이는 방법", "default": "long",
+      "choices": [
+        {"value": "long", "label": "긴 변 길이"},
+        {"value": "percent", "label": "비율"},
+        {"value": "target", "label": "목표 용량"}
+      ]
+    },
+    {"id": "long_side", "type": "number", "label": "긴 변", "unit": "픽셀", "default": 1920, "min": 100, "max": 10000, "step": 100, "when": {"mode": ["long"]}},
+    {"id": "percent", "type": "number", "label": "비율", "unit": "%", "default": 50, "min": 5, "max": 100, "step": 5, "when": {"mode": ["percent"]}},
+    {"id": "target_kb", "type": "number", "label": "목표 용량", "unit": "KB", "default": 500, "min": 20, "max": 50000, "step": 50, "when": {"mode": ["target"]}},
+    {
+      "id": "format", "type": "select", "label": "저장 형식", "default": "keep", "advanced": true,
+      "choices": [
+        {"value": "keep", "label": "원래대로 (HEIC는 JPG)"},
+        {"value": "jpg", "label": "JPG"},
+        {"value": "webp", "label": "WEBP"}
+      ]
+    }
+  ]
+}

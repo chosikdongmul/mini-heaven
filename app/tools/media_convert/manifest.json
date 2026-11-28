@@ -1,0 +1,37 @@
+{
+  "id": "media_convert",
+  "name": "형식 변환",
+  "description": "영상·음원을 다른 형식으로 바꾸거나, 영상에서 소리만 뽑습니다.",
+  "category": "video",
+  "inputs": ["video/*", "audio/*"],
+  "multi": true,
+  "batch": "each",
+  "engines": ["ffmpeg"],
+  "tier": 1,
+  "order": 3,
+  "output_task": "변환",
+  "keywords": ["변환", "형식", "convert", "mp4", "mp3", "mov", "avi", "mkv", "wav", "flac", "m4a", "소리만", "추출", "음원 추출"],
+  "options": [
+    {
+      "id": "format", "type": "select", "label": "바꿀 형식", "default": "mp4",
+      "choices": [
+        {"value": "mp4", "label": "MP4 (영상)"},
+        {"value": "mov", "label": "MOV (영상)"},
+        {"value": "mkv", "label": "MKV (영상)"},
+        {"value": "mp3", "label": "MP3 (소리만)"},
+        {"value": "m4a", "label": "M4A (소리만)"},
+        {"value": "wav", "label": "WAV (소리만, 무손실)"},
+        {"value": "flac", "label": "FLAC (소리만, 무손실)"}
+      ]
+    },
+    {
+      "id": "quality", "type": "select", "label": "음질", "default": "192",
+      "when": {"format": ["mp3", "m4a"]},
+      "choices": [
+        {"value": "320", "label": "높음 (320kbps)"},
+        {"value": "192", "label": "보통 (192kbps)"},
+        {"value": "128", "label": "작은 용량 (128kbps)"}
+      ]
+    }
+  ]
+}

@@ -1,0 +1,39 @@
+{
+  "id": "vocal_separate",
+  "name": "보컬 분리 (MR 만들기)",
+  "description": "노래를 목소리와 반주(MR)로 나눕니다. AI가 내 PC 안에서 나눠요. 영상을 넣으면 소리만 나눕니다.",
+  "category": "audio",
+  "inputs": ["audio/*", "video/*"],
+  "multi": true,
+  "batch": "each",
+  "engines": ["ffmpeg", "model_mdx"],
+  "tier": 3,
+  "order": 6,
+  "output_task": "분리",
+  "keywords": ["보컬", "MR", "반주", "목소리", "노래방", "분리", "추출", "보컬 제거", "인스트", "instrumental", "vocal", "karaoke", "AI"],
+  "options": [
+    {
+      "id": "stems", "type": "select", "label": "만들 것", "default": "both",
+      "choices": [
+        {"value": "both", "label": "반주와 목소리 둘 다"},
+        {"value": "inst", "label": "반주(MR)만"},
+        {"value": "vocals", "label": "목소리만"}
+      ]
+    },
+    {
+      "id": "quality", "type": "select", "label": "분리 품질", "default": "fast",
+      "choices": [
+        {"value": "fast", "label": "빠름 (4분 노래 약 2분)"},
+        {"value": "accurate", "label": "고품질 (시간 약 1.6배)"}
+      ]
+    },
+    {
+      "id": "format", "type": "select", "label": "저장 형식", "default": "mp3", "advanced": true,
+      "choices": [
+        {"value": "mp3", "label": "MP3 (320kbps)"},
+        {"value": "wav", "label": "WAV (원음 그대로)"},
+        {"value": "flac", "label": "FLAC (손실 없이 작게)"}
+      ]
+    }
+  ]
+}

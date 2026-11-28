@@ -1,0 +1,70 @@
+{
+  "id": "media_trim",
+  "name": "자르기",
+  "description": "영상이나 음원에서 원하는 구간만 새 파일로 저장합니다.",
+  "category": "video",
+  "inputs": [
+    "video/*",
+    "audio/*"
+  ],
+  "multi": false,
+  "batch": "each",
+  "engines": [
+    "ffmpeg"
+  ],
+  "tier": 1,
+  "order": 1,
+  "output_task": "자르기",
+  "keywords": [
+    "자르기",
+    "컷",
+    "trim",
+    "cut",
+    "구간",
+    "편집",
+    "잘라내기",
+    "오디오 자르기",
+    "mp3 자르기"
+  ],
+  "options": [
+    {
+      "id": "segments",
+      "type": "segments",
+      "label": "구간",
+      "default": []
+    },
+    {
+      "id": "mode",
+      "type": "select",
+      "label": "자르는 방식",
+      "default": "accurate",
+      "choices": [
+        {
+          "value": "accurate",
+          "label": "정확하게"
+        },
+        {
+          "value": "fast",
+          "label": "빠르게 (화질 그대로)"
+        }
+      ],
+      "help": "빠르게는 화질 그대로 금방 끝나지만, 시작과 끝이 몇 초 어긋날 수 있어요."
+    },
+    {
+      "id": "output",
+      "type": "select",
+      "label": "구간이 여러 개일 때",
+      "default": "each",
+      "choices": [
+        {
+          "value": "each",
+          "label": "구간마다 파일"
+        },
+        {
+          "value": "join",
+          "label": "한 파일로 이어서"
+        }
+      ]
+    }
+  ]
+}

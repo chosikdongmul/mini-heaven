@@ -1,0 +1,42 @@
+{
+  "name": "light",
+  "color": {
+    "bg": "#F5F6FA",
+    "sidebar": "#ECEEF4",
+    "card": "#FFFFFF",
+    "cardHover": "#F1F3F8",
+    "field": "#FFFFFF",
+    "border": "#DDE1EA",
+    "borderStrong": "#B9C0CE",
+    "text": "#1C2230",
+    "textMuted": "#576072",
+    "success": "#17703F",
+    "successSoft": "#E3F4EA",
+    "warning": "#8A5300",
+    "warningSoft": "#FBF0DC",
+    "danger": "#B8322A",
+    "dangerSoft": "#FBE6E4",
+    "track": "#E3E7EF",
+    "shadow": "rgba(28, 34, 48, 0.08)",
+    "shadowStrong": "rgba(28, 34, 48, 0.16)",
+    "scrim": "rgba(28, 34, 48, 0.28)",
+    "media": "#0F1115",
+    "paper": "#FFFFFF",
+    "paperLine": "#C9CED8",
+    "paperText": "#5F6673",
+    "diffAdd": "#E3F4EA",
+    "diffAddStrong": "#B5E3C4",
+    "diffDel": "#FBE6E4",
+    "diffDelStrong": "#F4C1BC"
+  },
+  "font": {
+    "family": "'Pretendard Variable', Pretendard, -apple-system, 'Segoe UI', 'Malgun Gothic', sans-serif",
+    "mono": "'Cascadia Mono', Consolas, monospace"
+  },
+  "shape": {
+    "radius": "12px",
+    "radiusSmall": "8px",
+    "shadow": "0 1px 2px var(--mh-shadow), 0 4px 16px var(--mh-shadow)",
+    "shadowRaised": "0 2px 6px var(--mh-shadow), 0 12px 32px var(--mh-shadow-strong)"
+  }
+}

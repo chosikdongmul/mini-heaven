@@ -1,0 +1,25 @@
+{
+  "id": "hwp_convert",
+  "name": "한글 변환",
+  "description": "한글(HWP·HWPX) 문서를 HWPX, PDF, Word(DOCX), 글자(TXT)로 바꿉니다.",
+  "category": "document",
+  "inputs": [".hwp", ".hwpx"],
+  "multi": true,
+  "batch": "each",
+  "engines": ["java", "libreoffice", "h2orestart"],
+  "tier": 1,
+  "order": 4,
+  "output_task": "변환",
+  "keywords": ["한글", "hwp", "hwpx", "아래아한글", "한컴", "pdf", "docx", "워드", "텍스트", "변환"],
+  "options": [
+    {
+      "id": "target", "type": "select", "label": "바꿀 형식", "default": "pdf",
+      "choices": [
+        {"value": "pdf", "label": "PDF"},
+        {"value": "hwpx", "label": "HWPX (한글 새 형식)"},
+        {"value": "docx", "label": "Word (DOCX)"},
+        {"value": "txt", "label": "글자만 (TXT)"}
+      ]
+    }
+  ]
+}

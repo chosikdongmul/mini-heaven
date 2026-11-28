@@ -1,0 +1,460 @@
+// 개발용 가짜 백엔드. 브라우저에서 `npm run dev` 화면만 볼 때 쓴다(빌드에는 들어가지 않음).
+// 실제 동작은 app/api.py 가 기준이다.
+import light from "../../../themes/light.json";
+import dark from "../../../themes/dark.json";
+import accents from "../../../themes/accents.json";
+import palettes from "../../../themes/palettes.json";
+import fonts from "../../../themes/fonts.json";
+import face from "../../../assets/character/face.svg?url";
+import hello from "../../../assets/character/hello.svg?url";
+import idle from "../../../assets/character/idle.svg?url";
+import working from "../../../assets/character/working.svg?url";
+import done from "../../../assets/character/done.svg?url";
+import fail from "../../../assets/character/fail.svg?url";
+import type { Api, Bootstrap, FileInfo, Job, Manifest, Settings, Themes } from "../types";
+
+const categories = [
+  { id: "download", name: "다운로드", icon: "download" },
+  { id: "video", name: "영상", icon: "video" },
+  { id: "audio", name: "오디오", icon: "audio" },
+  { id: "document", name: "문서 (PDF·한글)", icon: "document" },
+  { id: "image", name: "이미지·화면", icon: "image" },
+  { id: "speech", name: "음성·자막", icon: "speech" },
+  { id: "files", name: "파일 정리", icon: "files" },
+  { id: "etc", name: "기타", icon: "etc" },
+];
+
+// 실제 도구 매니페스트를 그대로 읽는다
+const mockShots: { id: string; url: string; created: number; marks: unknown[]; past: unknown[][]; future: unknown[][] }[] = [];
+const manifests = import.meta.glob("../../../app/tools/*/manifest.json", { eager: true, import: "default" });
+const tools = Object.values(manifests).map((m) => ({ batch: "each", order: 100, description: "", options: [], ...(m as object) })) as unknown as Manifest[];
+const sampleVideo = new URL("../../../tests/fixtures/media/가족 여행 🎉.mp4", import.meta.url).href;
+const sampleAudio = new URL("../../../tests/fixtures/media/노래 샘플.mp3", import.meta.url).href;
+const isAudio = (p: string) => /\.(mp3|wav|m4a|flac|ogg)$/i.test(p);
+
+let settings: Settings = {
+  theme: "system", palette: "default", font: "pretendard", accent: "theme", character: true, motion: true, sound: false,
+  output_mode: "beside", output_folder: "", download_folder: "", favorites: [], recents: [], notices_seen: [], capture_hotkey: false, pet_count: 0,
+};
+
+const jobs = new Map<string, Job>();
+let seq = 1;
+const running = new Set<string>();
+const waiting: Job[] = [];
+
+function emit(kind: string, payload: unknown) {
+  window.dispatchEvent(new CustomEvent("mh", { detail: { kind, payload } }));
+}
+
+function describe(path: string): FileInfo {
+  const name = path.split(/[\\/]/).pop() ?? path;
+  return { path, name, size: 1234567, mime: "application/octet-stream", is_dir: false };
+}
+
+function pump() {
+  while (running.size < 2 && waiting.length) {
+    const job = waiting.shift()!;
+    running.add(job.id);
+    job.state = "running";
+    job.started = Date.now() / 1000;
+    emit("job", { ...job });
+    const total = Number(job.options.seconds ?? 10) * 1000;
+    const start = Date.now();
+    const timer = window.setInterval(() => {
+      if (job.state !== "running") return window.clearInterval(timer);
+      const p = Math.min(1, (Date.now() - start) / total);
+      job.progress = p;
+      job.eta = Math.round(((total - (Date.now() - start)) / 1000) * 10) / 10;
+      job.message = { code: "demo_waiting", params: { left: Math.round((total - (Date.now() - start)) / 1000) } };
+      if (job.options.outcome === "fail" && p >= 0.5) {
+        finish(job, "failed");
+        job.error = { code: "demo_failed", detail: "", params: {} };
+      } else if (p >= 1) {
+        job.outputs = [job.inputs[0].replace(/(\.[^.\\/]+)?$/, "_시험.txt")];
+        finish(job, "done");
+      }
+      emit("job", { ...job });
+      if (job.state !== "running") window.clearInterval(timer);
+    }, 200);
+  }
+}
+
+function finish(job: Job, state: Job["state"]) {
+  job.state = state;
+  job.finished = Date.now() / 1000;
+  job.eta = null;
+  job.message = null;
+  running.delete(job.id);
+  window.setTimeout(pump, 0);
+}
+
+export function createMockApi(): Api {
+  return {
+    async bootstrap(): Promise<Bootstrap> {
+      return {
+        app: { name: "미니프로그램천국", version: "0.1.0-dev", maker: { name: "chosikdongmul", mark: null } },
+        categories,
+        tools,
+        tool_errors: [],
+        settings,
+        themes: { light, dark, accents, palettes: palettes.palettes as Themes["palettes"], fonts: fonts.fonts },
+        characters: {
+          face: { src: face }, hello: { src: hello }, idle: { src: idle },
+          working: { src: working }, done: { src: done }, fail: { src: fail },
+        },
+        jobs: [...jobs.values()],
+        system: { dark: window.matchMedia("(prefers-color-scheme: dark)").matches },
+      };
+    },
+    async set_titlebar() {
+      return false;
+    },
+    async system_theme() {
+      return { dark: window.matchMedia("(prefers-color-scheme: dark)").matches };
+    },
+    async set_settings(patch) {
+      settings = { ...settings, ...patch };
+      emit("settings", settings);
+      return settings;
+    },
+    async toggle_favorite(id) {
+      const fav = settings.favorites.includes(id)
+        ? settings.favorites.filter((f) => f !== id)
+        : [...settings.favorites, id];
+      return this.set_settings({ favorites: fav });
+    },
+    async download_folder() {
+      return settings.download_folder || "C:\Users\나\Downloads";
+    },
+    async mark_notice(id) {
+      return this.set_settings({ notices_seen: [...settings.notices_seen, id] });
+    },
+    async describe_files(paths) {
+      return paths.map(describe);
+    },
+    async recommend(paths) {
+      return paths.length ? tools.map((t) => t.id) : [];
+    },
+    async filter_inputs(_id, paths) {
+      return paths;
+    },
+    async pick_files() {
+      return [`C:\\Users\\나\\Videos\\가족 여행 🎉 ${seq++}.mp4`];
+    },
+    async pick_folder() {
+      return "C:\\Users\\나\\Documents\\결과";
+    },
+    async open_folder() {
+      return true;
+    },
+    async open_file() {
+      return true;
+    },
+    async run_tool(toolId, inputs, options) {
+      const tool = tools.find((t) => t.id === toolId)!;
+      const batch = `b${seq++}`;
+      const created = inputs.map((p) => {
+        const job: Job = {
+          id: `j${seq++}`, tool_id: toolId, tool_name: tool.name, inputs: [p], options, batch,
+          state: "queued", progress: 0, eta: null, message: null, outputs: [], error: null,
+          created: Date.now() / 1000, started: null, finished: null,
+        };
+        jobs.set(job.id, job);
+        waiting.push(job);
+        emit("job", { ...job });
+        return job;
+      });
+      settings = { ...settings, recents: [toolId, ...settings.recents.filter((r) => r !== toolId)].slice(0, 8) };
+      emit("settings", settings);
+      pump();
+      return created.map((j) => ({ ...j }));
+    },
+    async cancel_job(id) {
+      const job = jobs.get(id);
+      if (!job || ["done", "failed", "canceled"].includes(job.state)) return;
+      const i = waiting.indexOf(job);
+      if (i >= 0) waiting.splice(i, 1);
+      if (job.state === "running") finish(job, "canceled");
+      else {
+        job.state = "canceled";
+        job.finished = Date.now() / 1000;
+      }
+      emit("job", { ...job });
+    },
+    async list_jobs() {
+      return [...jobs.values()];
+    },
+    async clear_finished() {
+      for (const [id, j] of jobs) if (["done", "failed", "canceled"].includes(j.state)) jobs.delete(id);
+      emit("jobs", [...jobs.values()]);
+    },
+    async media_info(path) {
+      const audio = isAudio(path);
+      return {
+        duration: audio ? 5 : 6, has_video: !audio, has_audio: true, width: audio ? null : 640, height: audio ? null : 360,
+        fps: audio ? null : 30, vcodec: audio ? null : "h264", acodec: audio ? "mp3" : "aac", sample_rate: 44100, channels: 2,
+      };
+    },
+    async media_url(path) {
+      return isAudio(path) ? sampleAudio : sampleVideo;
+    },
+    async media_timeline(path) {
+      const peaks = Array.from({ length: 300 }, (_, i) => Math.abs(Math.sin(i / 9)) * (0.3 + 0.6 * Math.abs(Math.sin(i / 47))));
+      return { thumbs: null, peaks: isAudio(path) ? peaks : [] };
+    },
+    async download_info(text) {
+      const url = text.match(/https?:\/\/\S+/)?.[0];
+      if (!url) return { error: "no_url" };
+      if (url.includes("fail")) return { error: "dl_failed", update_retry: true };
+      if (url.includes("live")) {
+        return { url, kind: "video", title: "24시간 음악 방송 2026-11-27 15:05", channel: "Lofi", duration: null, thumbnail: null, heights: [1080, 720], live: true };
+      }
+      if (url.includes("list=")) {
+        return {
+          url, kind: "playlist", title: "블렌더 데모 모음", channel: "Blender", count: 12,
+          entries: [{ title: "첫 번째 영상", duration: 180 }, { title: "두 번째 영상", duration: 95 }], thumbnail: null, heights: [],
+        };
+      }
+      return { url, kind: "video", title: "Big Buck Bunny", channel: "Blender", duration: 597, thumbnail: null, heights: [1080, 720, 480] };
+    },
+    async live_stop() {
+      return true;
+    },
+    async clipboard_url() {
+      return "https://www.youtube.com/watch?v=YE7VzlLtp-4";
+    },
+    async missing_engines() {
+      return [];
+    },
+    async install_engines() {
+      return { started: true };
+    },
+    async pdf_thumbnails() {
+      return { count: 3, pages: [] };
+    },
+    async hwp_mode() {
+      return { mode: "basic" as const };
+    },
+    async doc_preview() {
+      return null;
+    },
+    async rename_preview(paths) {
+      return paths.map((p, i) => ({ old: p, new: p.replace(/[^\\]+(\.[^.]+)$/, `새이름_${String(i + 1).padStart(2, "0")}$1`), changed: true }));
+    },
+    async rename_undo() {
+      return { ok: true, restored: 1, skipped: 0 };
+    },
+    async rename_last() {
+      return null;
+    },
+    async pdf_page_image() {
+      return null;
+    },
+    async pick_stamp() {
+      return null;
+    },
+    async signatures() {
+      return [];
+    },
+    async signature_save() {
+      return { id: "mock" };
+    },
+    async signature_delete() {
+      return true;
+    },
+    async make_seal() {
+      return { error: "seal_empty" };
+    },
+    async image_preview() {
+      return null;
+    },
+    async models_status() {
+      return [];
+    },
+    async delete_model() {
+      return [];
+    },
+    async capture() {
+      // 개발 화면용 가짜 캡처(창 모양 그림)
+      const c = document.createElement("canvas");
+      c.width = 1280;
+      c.height = 720;
+      const g = c.getContext("2d")!;
+      g.fillStyle = "#dfe6ee";
+      g.fillRect(0, 0, 1280, 720);
+      g.fillStyle = "#ffffff";
+      g.fillRect(80, 60, 1120, 600);
+      g.fillStyle = "#3b6fd8";
+      g.fillRect(80, 60, 1120, 48);
+      g.fillStyle = "#c9d3df";
+      for (let i = 0; i < 8; i++) g.fillRect(120, 150 + i * 56, 700 - i * 40, 22);
+      const id = `20261127-${String(mockShots.length).padStart(6, "0")}-abcdef`;
+      const url = c.toDataURL("image/png");
+      mockShots.unshift({ id, url, created: Date.now() / 1000, marks: [], past: [], future: [] });
+      return { id, path: "C:\mock\capture.png", url, width: 1280, height: 720 };
+    },
+    async capture_monitors() {
+      return [
+        { index: 1, left: 0, top: 0, width: 2560, height: 1440, primary: true, name: "" },
+        { index: 2, left: 2560, top: 0, width: 1920, height: 1080, primary: false, name: "" },
+      ];
+    },
+    async capture_history(page: number, perPage = 12) {
+      const pages = Math.max(1, Math.ceil(mockShots.length / perPage));
+      const p = Math.min(Math.max(1, page), pages);
+      const items = mockShots.slice((p - 1) * perPage, p * perPage).map((s) => ({ id: s.id, thumb: s.url, created: s.created, width: 1280, height: 720, marks: s.marks.length }));
+      return { items, total: mockShots.length, page: p, pages, per_page: perPage, keep: { max: 200, days: 90 } };
+    },
+    async capture_open(id: string) {
+      const s = mockShots.find((x) => x.id === id);
+      return s ? { id, path: "C:\mock\capture.png", url: s.url, width: 1280, height: 720, marks: s.marks, past: s.past, future: s.future } : null;
+    },
+    async capture_save_marks(id: string, data: { marks: unknown[]; past: unknown[][]; future: unknown[][] }) {
+      const s = mockShots.find((x) => x.id === id);
+      if (s) Object.assign(s, data);
+      return !!s;
+    },
+    async capture_delete(id: string) {
+      const i = mockShots.findIndex((x) => x.id === id);
+      if (i >= 0) mockShots.splice(i, 1);
+      return i >= 0;
+    },
+    async capture_clear() {
+      const n = mockShots.length;
+      mockShots.length = 0;
+      return n;
+    },
+    async capture_windows() {
+      return [];
+    },
+    async organize_preview() {
+      return { total: 0, folders: [], root: "" };
+    },
+    async organize_undo() {
+      return { ok: true, restored: 0, skipped: 0 };
+    },
+    async qr_preview() {
+      return null;
+    },
+    async qr_read() {
+      return [];
+    },
+    async open_maker_page() {
+      return true;
+    },
+    async speaker_names() {
+      return [];
+    },
+    async rename_speakers() {
+      return true;
+    },
+    async spell_check(text: string) {
+      // 화면 보기용: 몇 가지 흔한 실수만 고친 척한다
+      const fixes: [string, string, "space" | "spell"][] = [["할께요", "할게요", "spell"], ["먹을수", "먹을 수", "space"], ["안할", "안 할", "space"]];
+      const changes = [];
+      for (const [b, a, kind] of fixes) {
+        const i = text.indexOf(b);
+        if (i >= 0) changes.push({ start: i, end: i + b.length, before: b, after: a, kind });
+      }
+      changes.sort((x, y) => x.start - y.start);
+      return { text, changes };
+    },
+    async spell_cancel() {},
+    async spell_save() {
+      return { path: "C:\Users\me\Downloads\맞춤법 교정.txt" };
+    },
+    async read_text() {
+      return null;
+    },
+    async tts_voices() {
+      return [{ name: "Microsoft Heami Desktop", lang: "ko-KR" }];
+    },
+    async voice_models() {
+      return [{ name: "예시 목소리", path: "", size_mb: 54, has_index: true }];
+    },
+    async voice_model_add() {
+      return { error: "canceled" };
+    },
+    async voice_model_remove() {
+      return [];
+    },
+    async tts_preview() {
+      return { error: "tts_failed" };
+    },
+    async record_prepare() {
+      return { encoder: { id: "qsv", name: "Intel Quick Sync", gpu: true }, mics: [{ id: "mic1", name: "마이크 배열" }], windows: [{ hwnd: 1, title: "메모장" }], recording: false };
+    },
+    async record_pick_window() {
+      return { hwnd: 1, w: 1280, h: 720 };
+    },
+    async record_pick_region() {
+      return { x: 100, y: 100, w: 1280, h: 720 };
+    },
+    async record_review() {
+      return true;
+    },
+    async record_stop() {
+      return true;
+    },
+    async uninstall_list() {
+      return [
+        { id: "HKLM64\\demo1", name: "예시 사진 편집기", version: "3.2", publisher: "예시 회사", location: "C:\\Program Files\\예시 사진 편집기", size_kb: 204800, date: "2025-03-02", scope: "machine" as const, problems: ["uninstaller_missing", "folder_missing"], protected: "" },
+        { id: "HKLM64\\demo2", name: "Microsoft Visual C++ 2015-2022 Redistributable", version: "14.4", publisher: "Microsoft Corporation", location: "", size_kb: 20000, date: "2025-01-10", scope: "machine" as const, problems: [], protected: "system" },
+        { id: "HKCU\\demo3", name: "예시 메모장", version: "1.0", publisher: "", location: "C:\\Users\\나\\AppData\\Local\\Programs\\예시 메모장", size_kb: 5120, date: "", scope: "user" as const, problems: [], protected: "" },
+      ];
+    },
+    async uninstall_scan() {
+      return {
+        items: [
+          { id: "key", kind: "uninstall_key" as const, target: "HKLM64\\demo1", display: "HKEY_LOCAL_MACHINE\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Uninstall\\demo1", default: true, admin: true, size: 0 },
+          { id: "lnk0", kind: "shortcut" as const, target: "C:\\ProgramData\\Microsoft\\Windows\\Start Menu\\Programs\\예시 사진 편집기.lnk", display: "C:\\ProgramData\\Microsoft\\Windows\\Start Menu\\Programs\\예시 사진 편집기.lnk", default: true, admin: true, size: 0 },
+          { id: "data0", kind: "data_folder" as const, target: "C:\\Users\\나\\AppData\\Roaming\\예시 사진 편집기", display: "C:\\Users\\나\\AppData\\Roaming\\예시 사진 편집기", default: false, admin: false, size: 1048576 },
+        ],
+      };
+    },
+    async uninstall_run() {
+      return "ok";
+    },
+    async uninstall_execute(_id, chosen) {
+      return { results: chosen.map((id) => ({ id, kind: "uninstall_key" as const, target: id, display: id, default: true, admin: false, size: 0, outcome: "ok" })), backup: "C:\\Users\\나\\AppData\\Roaming\\MiniHeaven\\제거 백업" };
+    },
+    async diff_preview(paths) {
+      // 화면 개발용 예시: 글 파일 비교 결과
+      const names = paths.map((p) => p.split("\\").pop() ?? p);
+      return {
+        kind: "text" as const,
+        same: false,
+        names,
+        stats: { changed: 1, added: 1, removed: 1 },
+        rows: [
+          { t: "skip" as const, count: 12 },
+          { t: "same" as const, a: 13, b: 13, text: "참석: 김영희, 이철수" },
+          { t: "change" as const, a: 14, b: 14, sa: [["예산: ", false], ["300", true], ["만 원", false]] as [string, boolean][], sb: [["예산: ", false], ["450", true], ["만 원", false]] as [string, boolean][] },
+          { t: "del" as const, a: 15, text: "결론: 다음에 다시 논의" },
+          { t: "add" as const, b: 15, text: "결론: 승인" },
+          { t: "same" as const, a: 16, b: 16, text: "다음 회의: 금요일 오후 2시" },
+          { t: "skip" as const, count: 40 },
+        ],
+      };
+    },
+    async encoding_preview() {
+      return { encoding: "CP949 (EUC-KR)", repaired: false, lines: ["name,age"] };
+    },
+    async read_srt() {
+      return null;
+    },
+    async save_srt() {
+      return true;
+    },
+    async engine_status() {
+      return [
+        { id: "ffmpeg", name: "FFmpeg", version: null, bundled: true },
+        { id: "yt-dlp", name: "yt-dlp", version: "2026.11.20", bundled: true },
+      ];
+    },
+    async update_engines() {
+      await new Promise((r) => setTimeout(r, 800));
+      return { ok: true, updated: [], current: [] };
+    },
+  };
+}

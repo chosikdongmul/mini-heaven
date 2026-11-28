@@ -1,0 +1,24 @@
+{
+  "id": "media_concat",
+  "name": "이어붙이기",
+  "description": "영상이나 음원 여러 개를 순서대로 이어서 파일 하나로 만듭니다.",
+  "category": "video",
+  "inputs": ["video/*", "audio/*"],
+  "multi": true,
+  "batch": "all",
+  "engines": ["ffmpeg"],
+  "tier": 1,
+  "order": 2,
+  "output_task": "이어붙이기",
+  "keywords": ["이어붙이기", "합치기", "병합", "concat", "merge", "join", "연결"],
+  "options": [
+    {
+      "id": "fit", "type": "select", "label": "화면 크기가 다르면", "default": "pad",
+      "help": "첫 번째 영상 크기에 맞춥니다.",
+      "choices": [
+        {"value": "pad", "label": "여백 넣어 맞추기"},
+        {"value": "crop", "label": "잘라서 꽉 채우기"}
+      ]
+    }
+  ]
+}

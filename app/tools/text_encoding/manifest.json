@@ -1,0 +1,24 @@
+{
+  "id": "text_encoding",
+  "name": "인코딩 고치기",
+  "description": "한글이 깨져 보이는 TXT·CSV 파일을 바로잡습니다. 엑셀에서 CSV 한글이 깨질 때도 이걸로 고쳐요.",
+  "category": "etc",
+  "inputs": [".txt", ".csv", ".tsv", ".srt", ".smi", ".log", ".ini", ".md", ".json", ".xml", ".html", ".htm"],
+  "multi": true,
+  "batch": "each",
+  "engines": [],
+  "tier": 3,
+  "order": 4,
+  "output_task": "인코딩",
+  "keywords": ["인코딩", "깨짐", "깨진", "한글 깨짐", "utf-8", "utf8", "euc-kr", "cp949", "csv", "엑셀", "자막", "외계어", "문자"],
+  "options": [
+    {
+      "id": "target", "type": "select", "label": "바꿀 형식", "default": "utf8_bom",
+      "choices": [
+        {"value": "utf8_bom", "label": "UTF-8 (엑셀에서도 잘 열림)"},
+        {"value": "utf8", "label": "UTF-8 (BOM 없이, 프로그램·웹용)"},
+        {"value": "cp949", "label": "CP949 (옛 프로그램용)"}
+      ]
+    }
+  ]
+}

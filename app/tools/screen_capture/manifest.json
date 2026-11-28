@@ -1,0 +1,42 @@
+{
+  "id": "screen_capture",
+  "name": "화면 캡처",
+  "description": "화면 전체·창·고른 영역을 찍고, 펜·화살표·도형·자(길이·각도)·번호·글자·모자이크로 표시할 수 있어요. 저장하면서 클립보드에도 복사해요.",
+  "category": "image",
+  "inputs": [],
+  "multi": false,
+  "batch": "each",
+  "engines": [],
+  "tier": 2,
+  "order": 6,
+  "output_task": "캡처",
+  "keywords": ["캡처", "스크린샷", "화면", "찍기", "screenshot", "화살표", "모자이크", "주석", "자", "길이", "각도", "펜", "번호", "클립보드", "꾸미기"],
+  "options": [
+    {"id": "shot", "type": "text", "label": "찍은 그림", "default": "", "hidden": true},
+    {"id": "shot_url", "type": "text", "label": "찍은 그림 주소", "default": "", "hidden": true},
+    {"id": "shot_id", "type": "text", "label": "지난 캡처 번호", "default": "", "hidden": true},
+    {"id": "image", "type": "image", "label": "꾸민 그림", "default": ""},
+    {
+      "id": "color", "type": "select", "label": "펜 색", "default": "#e5383b", "hidden": true,
+      "choices": [
+        {"value": "#e5383b", "label": "빨강"},
+        {"value": "#f77f00", "label": "주황"},
+        {"value": "#ffd60a", "label": "노랑"},
+        {"value": "#2bb673", "label": "초록"},
+        {"value": "#2a6fdb", "label": "파랑"},
+        {"value": "#8e44ec", "label": "보라"},
+        {"value": "#111111", "label": "검정"},
+        {"value": "#ffffff", "label": "흰색"}
+      ]
+    },
+    {
+      "id": "ink", "type": "select", "label": "글자 테두리", "default": "#ffffff", "hidden": true,
+      "help": "그림 위 글자·번호를 잘 보이게 두르는 색(밝은 것, 어두운 것)",
+      "choices": [
+        {"value": "#ffffff", "label": "밝게"},
+        {"value": "#111111", "label": "어둡게"}
+      ]
+    },
+    {"id": "copy", "type": "toggle", "label": "클립보드에도 복사", "default": true}
+  ]
+}

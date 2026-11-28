@@ -1,0 +1,44 @@
+{
+  "id": "text_speak",
+  "name": "음성 읽기 (TTS)",
+  "description": "글을 자연스러운 한국어 목소리(여자 5·남자 5)로 읽어 MP3로 만듭니다. 넣어 둔 보이스 모델(RVC)이 있으면 그 목소리로 바꿔 줘요. 인터넷 없이 내 PC 안에서.",
+  "category": "speech",
+  "inputs": [".txt"],
+  "inputs_optional": true,
+  "multi": false,
+  "batch": "each",
+  "engines": ["ffmpeg"],
+  "tier": 3,
+  "order": 3,
+  "output_task": "음성",
+  "run_label": "음성 만들기",
+  "keywords": ["음성 읽기", "tts", "글 읽기", "읽어 주기", "낭독", "보이스", "목소리", "rvc", "보이스 모델", "음성 합성", "나레이션"],
+  "options": [
+    {"id": "text", "type": "text", "label": "읽을 글", "default": "", "hidden": true},
+    {"id": "voice", "type": "text", "label": "기본 목소리", "default": "st:F1", "hidden": true},
+    {"id": "voice_model", "type": "text", "label": "보이스 모델", "default": "", "hidden": true},
+    {
+      "id": "rate", "type": "select", "label": "빠르기", "default": "0",
+      "choices": [
+        {"value": "-2", "label": "아주 느리게"},
+        {"value": "-1", "label": "느리게"},
+        {"value": "0", "label": "보통"},
+        {"value": "1", "label": "빠르게"},
+        {"value": "2", "label": "아주 빠르게"}
+      ]
+    },
+    {
+      "id": "pitch", "type": "number", "label": "음높이(반음)", "default": 0, "min": -12, "max": 12, "step": 1, "hidden": true
+    },
+    {
+      "id": "index_rate", "type": "number", "label": "모델 말투 반영", "default": 0.75, "min": 0, "max": 1, "step": 0.05, "hidden": true
+    },
+    {
+      "id": "format", "type": "select", "label": "저장 형식", "default": "mp3", "advanced": true,
+      "choices": [
+        {"value": "mp3", "label": "MP3"},
+        {"value": "wav", "label": "WAV"}
+      ]
+    }
+  ]
+}

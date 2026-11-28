@@ -1,0 +1,45 @@
+{
+  "_note": "글꼴 조합. family=본문(제목 포함), num=큰 숫자, mono=경로·코드(고정폭). 글꼴 파일은 ui/fonts/<id>/font.css (pretendard 는 npm). 라이선스 ui/fonts/LICENSES.md",
+  "fonts": [
+    {
+      "id": "pretendard",
+      "label": "기본",
+      "desc": "Pretendard · 깔끔하고 또렷한 기본 글꼴",
+      "family": "'Pretendard Variable', Pretendard, -apple-system, 'Segoe UI', 'Malgun Gothic', sans-serif",
+      "num": "'Pretendard Variable', Pretendard, -apple-system, 'Segoe UI', 'Malgun Gothic', sans-serif",
+      "mono": "'Cascadia Mono', Consolas, 'Pretendard Variable', monospace"
+    },
+    {
+      "id": "lab",
+      "label": "현상소 영수증",
+      "desc": "IBM Plex Sans KR · IBM Plex Mono",
+      "family": "'IBM Plex Sans KR', 'Pretendard Variable', Pretendard, 'Malgun Gothic', sans-serif",
+      "num": "'IBM Plex Mono', 'IBM Plex Sans KR', Consolas, monospace",
+      "mono": "'IBM Plex Mono', 'IBM Plex Sans KR', Consolas, monospace"
+    },
+    {
+      "id": "engraved",
+      "label": "카메라 각인",
+      "desc": "Gothic A1 · Space Grotesk",
+      "family": "'Gothic A1', 'Pretendard Variable', Pretendard, 'Malgun Gothic', sans-serif",
+      "num": "'Space Grotesk', 'Gothic A1', 'Segoe UI', sans-serif",
+      "mono": "'Cascadia Mono', Consolas, 'Gothic A1', monospace"
+    },
+    {
+      "id": "magazine",
+      "label": "70년대 잡지",
+      "desc": "고운바탕 · Fraunces",
+      "family": "'Gowun Batang', 'Pretendard Variable', Pretendard, 'Malgun Gothic', serif",
+      "num": "Fraunces, 'Gowun Batang', Georgia, serif",
+      "mono": "'Cascadia Mono', Consolas, 'Gowun Batang', monospace"
+    },
+    {
+      "id": "gallery",
+      "label": "갤러리 캡션",
+      "desc": "함렛 · Instrument Serif",
+      "family": "Hahmlet, 'Pretendard Variable', Pretendard, 'Malgun Gothic', serif",
+      "num": "'Instrument Serif', Hahmlet, Georgia, serif",
+      "mono": "'Cascadia Mono', Consolas, Hahmlet, monospace"
+    }
+  ]
+}

@@ -1,0 +1,42 @@
+{
+  "id": "video_gif",
+  "name": "GIF·장면 캡처",
+  "description": "영상의 한 구간을 움직이는 그림(GIF)으로 만들거나, 일정한 간격으로 장면을 사진(JPG)으로 뽑습니다.",
+  "category": "video",
+  "inputs": ["video/*"],
+  "multi": false,
+  "batch": "each",
+  "engines": ["ffmpeg"],
+  "tier": 2,
+  "order": 5,
+  "output_task": "GIF",
+  "keywords": ["gif", "움짤", "캡처", "장면", "스크린샷", "사진 뽑기", "프레임", "썸네일"],
+  "options": [
+    {
+      "id": "mode", "type": "select", "label": "만들 것", "default": "gif",
+      "choices": [
+        {"value": "gif", "label": "GIF 만들기"},
+        {"value": "frames", "label": "장면 사진 뽑기"}
+      ]
+    },
+    {"id": "start", "type": "number", "label": "시작", "unit": "초", "default": 0, "min": 0, "max": 86400, "step": 0.5, "when": {"mode": ["gif"]}},
+    {"id": "length", "type": "number", "label": "길이", "unit": "초", "default": 5, "min": 0.5, "max": 60, "step": 0.5, "when": {"mode": ["gif"]}},
+    {
+      "id": "width", "type": "select", "label": "가로 크기", "default": "480", "when": {"mode": ["gif"]},
+      "choices": [
+        {"value": "320", "label": "320"},
+        {"value": "480", "label": "480"},
+        {"value": "640", "label": "640"}
+      ]
+    },
+    {
+      "id": "fps", "type": "select", "label": "초당 장면", "default": "12", "when": {"mode": ["gif"]},
+      "choices": [
+        {"value": "8", "label": "8 (작게)"},
+        {"value": "12", "label": "12"},
+        {"value": "20", "label": "20 (부드럽게)"}
+      ]
+    },
+    {"id": "interval", "type": "number", "label": "몇 초마다", "unit": "초", "default": 5, "min": 0.5, "max": 3600, "step": 0.5, "when": {"mode": ["frames"]}}
+  ]
+}

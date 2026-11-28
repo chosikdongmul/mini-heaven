@@ -1,0 +1,15 @@
+{
+  "id": "doc_to_pdf",
+  "name": "문서 → PDF",
+  "description": "Word·엑셀·파워포인트·한글(HWPX) 문서를 PDF로 바꿉니다. 여러 개를 한꺼번에 할 수 있어요.",
+  "category": "document",
+  "inputs": [".docx", ".doc", ".xlsx", ".xls", ".pptx", ".ppt", ".odt", ".ods", ".odp", ".rtf", ".hwpx"],
+  "multi": true,
+  "batch": "each",
+  "engines": ["libreoffice", "java", "h2orestart"],
+  "tier": 1,
+  "order": 2,
+  "output_task": "PDF",
+  "keywords": ["pdf", "변환", "워드", "word", "docx", "엑셀", "excel", "xlsx", "파워포인트", "ppt", "pptx", "hwpx", "문서"],
+  "options": []
+}

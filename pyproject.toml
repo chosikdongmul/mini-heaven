@@ -1,0 +1,13 @@
+[project]
+name = "mini-heaven"
+version = "0.1.0"
+description = "미니프로그램천국 — 작은 유틸리티 모음"
+requires-python = ">=3.12"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+markers = [
+    "e2e: 실제 창(WebView2)을 띄우는 화면 테스트 (빌드된 ui/dist 필요)",
+    "network: 인터넷에서 실제로 받아 보는 테스트 (pytest -m network 로 따로 실행)",
+]
+addopts = '-m "not network"'

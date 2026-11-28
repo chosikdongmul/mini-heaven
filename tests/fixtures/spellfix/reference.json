@@ -1,0 +1,71 @@
+{
+ "_about": "neospike-ko-gec(Apache-2.0) 공개 시험 문장 test_1000.json 일부와, 원본 check.py(PyTorch CPU)가 낸 교정 결과. 앱(onnxruntime)이 똑같이 내는지 확인한다.",
+ "P1-001": {
+  "wrong": "오늘 저녁에 같이 먹을수 있어?",
+  "original_output": "오늘 저녁에 같이 먹을 수 있어?"
+ },
+ "P1-003": {
+  "wrong": "지금 가는중이야 조금만 기다려.",
+  "original_output": "지금 가는 중이야 조금만 기다려."
+ },
+ "P1-005": {
+  "wrong": "집에 가는데 한시간 걸려.",
+  "original_output": "집에 가는 데 한 시간 걸려."
+ },
+ "P1-008": {
+  "wrong": "말한대로 해줬는데 왜 화내?",
+  "original_output": "말한 대로 해줬는데 왜 화내?"
+ },
+ "P1-010": {
+  "wrong": "너무 매워서 못먹겠어.",
+  "original_output": "너무 매워서 못 먹겠어."
+ },
+ "P1-012": {
+  "wrong": "택배가 온지 이틀이나 됐어요.",
+  "original_output": "택배가 온 지 이틀이나 됐어요."
+ },
+ "P1-014": {
+  "wrong": "오늘 해야 할일이 너무 많아.",
+  "original_output": "오늘 해야 할 일이 너무 많아."
+ },
+ "P1-064": {
+  "wrong": "내가 가진건 이게 다야.",
+  "original_output": "내가 가진 건 이게 다야."
+ },
+ "P1-083": {
+  "wrong": "오랫만에 만나니까 좋다.",
+  "original_output": "오랜만에 만나니까 좋다."
+ },
+ "P1-117": {
+  "wrong": "왠일이야 네가 먼저 연락을 다 하고.",
+  "original_output": "웬일이야 네가 먼저 연락을 다 하고."
+ },
+ "P1-134": {
+  "wrong": "애들이랑 숨박꼭질했어.",
+  "original_output": "애들이랑 숨바꼭질했어."
+ },
+ "P1-146": {
+  "wrong": "너뿐만아니라 나도 헷깔려.",
+  "original_output": "너뿐만 아니라 나도 헷갈려."
+ },
+ "P1-169": {
+  "wrong": "내가 알아서 할께 너는 걱정마.",
+  "original_output": "내가 알아서 할게 너는 걱정 마."
+ },
+ "P1-190": {
+  "wrong": "여기앉아도 되요?",
+  "original_output": "여기 앉아도 되요?"
+ },
+ "P1-007": {
+  "wrong": "나한테는 너 뿐이야.",
+  "original_output": "나한테는 너 뿐이야."
+ },
+ "P1-025": {
+  "wrong": "엄마한테 말씀 드렸어?",
+  "original_output": "엄마한테 말씀 드렸어?"
+ },
+ "P1-048": {
+  "wrong": "나 혼자 갈 수 밖에 없어.",
+  "original_output": "나 혼자 갈 수 밖에 없어."
+ }
+}

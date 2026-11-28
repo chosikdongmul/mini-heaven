@@ -1,0 +1,62 @@
+{
+  "id": "screen_record",
+  "name": "화면 녹화",
+  "description": "영역을 끌어서 고르면 바로 녹화해요. 화면 전체·창 하나도 되고, 동영상(MP4)이나 GIF로 저장합니다. 그래픽카드로 찍어 컴퓨터가 거의 느려지지 않아요. 마이크 소리도 넣을 수 있어요.",
+  "category": "image",
+  "inputs": [],
+  "multi": false,
+  "batch": "each",
+  "engines": ["ffmpeg"],
+  "tier": 3,
+  "order": 7,
+  "output_task": "녹화",
+  "run_label": "녹화 시작",
+  "keywords": ["꿀캠", "움짤", "영역 녹화", "녹화", "화면 녹화", "스크린 녹화", "동영상 녹화", "레코딩", "record", "screen record", "gif", "강의", "시연"],
+  "options": [
+    {
+      "id": "target", "type": "select", "label": "녹화할 곳", "default": "full",
+      "choices": [
+        {"value": "full", "label": "화면 전체"},
+        {"value": "region", "label": "고른 영역"},
+        {"value": "window", "label": "창 하나"}
+      ]
+    },
+    {"id": "region", "type": "text", "label": "영역", "default": "", "hidden": true},
+    {"id": "hwnd", "type": "text", "label": "창", "default": "", "hidden": true},
+    {"id": "mic", "type": "text", "label": "마이크", "default": "", "hidden": true},
+    {"id": "review", "type": "toggle", "label": "끝나면 확인하고 저장", "default": true, "hidden": true},
+    {
+      "id": "format", "type": "select", "label": "저장 형식", "default": "mp4",
+      "choices": [
+        {"value": "mp4", "label": "MP4 동영상"},
+        {"value": "gif", "label": "GIF (짧은 녹화용)"}
+      ]
+    },
+    {
+      "id": "gif_width", "type": "select", "label": "GIF 크기", "default": "800", "when": {"format": ["gif"]},
+      "choices": [
+        {"value": "orig", "label": "원래 크기"},
+        {"value": "800", "label": "너비 800"},
+        {"value": "640", "label": "너비 640"},
+        {"value": "480", "label": "너비 480"}
+      ]
+    },
+    {
+      "id": "gif_fps", "type": "select", "label": "GIF 부드럽기", "default": "15", "when": {"format": ["gif"]},
+      "help": "높을수록 부드럽지만 파일이 커져요.",
+      "choices": [
+        {"value": "10", "label": "초당 10장"},
+        {"value": "15", "label": "초당 15장"},
+        {"value": "20", "label": "초당 20장"}
+      ]
+    },
+    {
+      "id": "fps", "type": "select", "label": "초당 장면 수", "default": "30", "advanced": true,
+      "choices": [
+        {"value": "15", "label": "15 (가볍게)"},
+        {"value": "30", "label": "30 (보통)"},
+        {"value": "60", "label": "60 (게임·움직임 많을 때)"}
+      ]
+    }
+  ]
+}

@@ -1,0 +1,44 @@
+{
+  "id": "file_archive",
+  "name": "압축·해제",
+  "description": "파일·폴더를 ZIP·7Z로 묶거나, ZIP·7Z·RAR·ALZ(알집) 등을 풉니다. 한글 파일 이름이 깨지지 않게 처리해요.",
+  "category": "files",
+  "inputs": ["*/*", "inode/directory"],
+  "multi": true,
+  "batch": "all",
+  "engines": ["7zip"],
+  "tier": 2,
+  "order": 2,
+  "output_task": "압축",
+  "keywords": ["압축", "해제", "풀기", "묶기", "zip", "7z", "rar", "alz", "알집", "egg", "분할", "암호"],
+  "options": [
+    {
+      "id": "mode", "type": "select", "label": "할 일", "default": "auto",
+      "choices": [
+        {"value": "auto", "label": "알아서 (압축 파일이면 풀기)"},
+        {"value": "compress", "label": "압축하기"},
+        {"value": "extract", "label": "풀기"}
+      ]
+    },
+    {
+      "id": "format", "type": "select", "label": "압축 형식", "default": "zip", "when": {"mode": ["auto", "compress"]},
+      "choices": [
+        {"value": "zip", "label": "ZIP (어디서나 열림)"},
+        {"value": "7z", "label": "7Z (더 작게)"}
+      ]
+    },
+    {
+      "id": "password", "type": "text", "label": "암호", "default": "", "secret": true, "help": "비우면 암호 없이",
+      "strip": "\"", "ascii_when": {"mode": ["auto", "compress"], "format": ["zip"]}
+    },
+    {
+      "id": "split", "type": "select", "label": "나눠 담기", "default": "none", "when": {"mode": ["auto", "compress"]}, "advanced": true,
+      "choices": [
+        {"value": "none", "label": "나누지 않음"},
+        {"value": "25m", "label": "25MB씩 (메일)"},
+        {"value": "100m", "label": "100MB씩"},
+        {"value": "1g", "label": "1GB씩"}
+      ]
+    }
+  ]
+}

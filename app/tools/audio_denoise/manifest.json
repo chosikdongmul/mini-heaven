@@ -1,0 +1,24 @@
+{
+  "id": "audio_denoise",
+  "name": "잡음 제거",
+  "description": "녹음에 깔린 '쉬―' 하는 바탕 잡음을 줄입니다. 영상은 화면은 그대로 두고 소리만 바꿉니다.",
+  "category": "audio",
+  "inputs": ["audio/*", "video/*"],
+  "multi": true,
+  "batch": "each",
+  "engines": ["ffmpeg"],
+  "tier": 2,
+  "order": 4,
+  "output_task": "잡음제거",
+  "keywords": ["잡음", "노이즈", "noise", "잡음 제거", "깨끗하게", "녹음", "치익", "화이트노이즈"],
+  "options": [
+    {
+      "id": "strength", "type": "select", "label": "세기", "default": "medium",
+      "choices": [
+        {"value": "light", "label": "약하게"},
+        {"value": "medium", "label": "보통"},
+        {"value": "strong", "label": "강하게"}
+      ]
+    }
+  ]
+}

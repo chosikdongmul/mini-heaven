@@ -1,0 +1,18 @@
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+engines/*
+!engines/README.md
+ui/node_modules/
+ui/dist/
+build/
+dist/
+.mh-test-home/
+
+# 사용자의 보이스 모델(저장소에 넣지 않음)
+/winter.zip
+*.pth
+*.index
+/user-models/
+!tests/fixtures/voice/*.pth

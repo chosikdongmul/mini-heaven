@@ -1,0 +1,25 @@
+{
+  "id": "image_bg_remove",
+  "name": "배경 지우기",
+  "description": "사진에서 사람·물건만 남기고 배경을 지웁니다. AI가 내 PC 안에서 처리해요.",
+  "category": "image",
+  "inputs": ["image/*"],
+  "multi": true,
+  "batch": "each",
+  "engines": ["model_isnet"],
+  "tier": 2,
+  "order": 3,
+  "output_task": "배경제거",
+  "keywords": ["배경", "누끼", "배경 지우기", "배경 제거", "투명", "png", "ai", "인공지능", "remove background"],
+  "options": [
+    {
+      "id": "background", "type": "select", "label": "배경", "default": "transparent",
+      "choices": [
+        {"value": "transparent", "label": "투명 (PNG)"},
+        {"value": "white", "label": "흰색"},
+        {"value": "black", "label": "검은색"},
+        {"value": "blue", "label": "하늘색"}
+      ]
+    }
+  ]
+}

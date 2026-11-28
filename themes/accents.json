@@ -1,0 +1,27 @@
+{
+  "sky": {
+    "label": "하늘",
+    "light": {"accent": "#1F6FD1", "onAccent": "#FFFFFF", "accentText": "#1A62BA", "accentSoft": "#E4EEFB"},
+    "dark":  {"accent": "#6CB0FF", "onAccent": "#0C1A2C", "accentText": "#8DC2FF", "accentSoft": "#1C2C44"}
+  },
+  "mint": {
+    "label": "민트",
+    "light": {"accent": "#0E7C6B", "onAccent": "#FFFFFF", "accentText": "#0B6E5F", "accentSoft": "#DFF3EF"},
+    "dark":  {"accent": "#4FD6BE", "onAccent": "#082420", "accentText": "#6FE0CB", "accentSoft": "#15322E"}
+  },
+  "pink": {
+    "label": "분홍",
+    "light": {"accent": "#C4336E", "onAccent": "#FFFFFF", "accentText": "#B02D62", "accentSoft": "#FBE6EE"},
+    "dark":  {"accent": "#FF8DB8", "onAccent": "#2E0C19", "accentText": "#FFA3C6", "accentSoft": "#3A1D29"}
+  },
+  "purple": {
+    "label": "보라",
+    "light": {"accent": "#6B46C8", "onAccent": "#FFFFFF", "accentText": "#5F3DB5", "accentSoft": "#EEE8FB"},
+    "dark":  {"accent": "#B49BFF", "onAccent": "#1B1035", "accentText": "#C4B0FF", "accentSoft": "#2A2342"}
+  },
+  "orange": {
+    "label": "주황",
+    "light": {"accent": "#B4520A", "onAccent": "#FFFFFF", "accentText": "#A14808", "accentSoft": "#FCEBDD"},
+    "dark":  {"accent": "#FFA463", "onAccent": "#2E1405", "accentText": "#FFB47E", "accentSoft": "#3A2618"}
+  }
+}

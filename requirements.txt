@@ -1,0 +1,19 @@
+pywebview>=6.2
+pymupdf>=1.26
+pdf2docx>=0.5.8
+olefile>=0.47
+msoffcrypto-tool>=5.4
+pywin32>=306
+pillow>=11
+pillow-heif>=1.0
+onnxruntime>=1.20
+mss>=9
+qrcode>=8
+faster-whisper>=1.1
+openpyxl>=3.1
+xlrd>=2.0
+# 의료 영상(DICOM) 읽기·쓰기, 압축 DICOM(JPEG·JPEG 2000) 풀기
+pydicom>=3.0
+pylibjpeg>=2.0
+pylibjpeg-libjpeg>=2.3
+pylibjpeg-openjpeg>=2.4

@@ -1,0 +1,54 @@
+{
+  "id": "transcribe",
+  "name": "받아쓰기",
+  "description": "녹음·회의·강의 파일의 말을 글(TXT·Word)로 옮깁니다. AI가 내 PC 안에서 처리해요.",
+  "category": "speech",
+  "inputs": ["audio/*", "video/*"],
+  "multi": true,
+  "batch": "each",
+  "engines": ["model_whisper"],
+  "tier": 2,
+  "order": 2,
+  "output_task": "받아쓰기",
+  "keywords": ["받아쓰기", "녹취", "회의록", "강의", "음성 인식", "stt", "글로", "텍스트", "whisper", "ai"],
+  "options": [
+    {
+      "id": "format", "type": "select", "label": "저장 형식", "default": "txt",
+      "choices": [
+        {"value": "txt", "label": "글자 (TXT)"},
+        {"value": "docx", "label": "Word (DOCX)"}
+      ]
+    },
+    {"id": "timestamps", "type": "toggle", "label": "시간 표시 넣기", "default": true},
+    {
+      "id": "language", "type": "select", "label": "말하는 언어", "default": "ko",
+      "choices": [
+        {"value": "ko", "label": "한국어"},
+        {"value": "en", "label": "영어"},
+        {"value": "ja", "label": "일본어"},
+        {"value": "zh", "label": "중국어"},
+        {"value": "auto", "label": "알아서"}
+      ]
+    },
+    {
+      "id": "speakers", "type": "select", "label": "말한 사람 나누기", "default": "off",
+      "help": "회의록처럼 '사람1·사람2'로 나눠요. 처음 한 번 AI 모델(약 45MB)을 받아요.",
+      "choices": [
+        {"value": "off", "label": "안 함"},
+        {"value": "auto", "label": "알아서"},
+        {"value": "2", "label": "2명"},
+        {"value": "3", "label": "3명"},
+        {"value": "4", "label": "4명"},
+        {"value": "5", "label": "5명"},
+        {"value": "6", "label": "6명"}
+      ]
+    },
+    {
+      "id": "accuracy", "type": "select", "label": "정확도", "default": "fast", "advanced": true,
+      "choices": [
+        {"value": "fast", "label": "빠르게"},
+        {"value": "accurate", "label": "정확하게 (2~3배 오래)"}
+      ]
+    }
+  ]
+}

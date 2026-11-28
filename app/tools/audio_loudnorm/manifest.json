@@ -1,0 +1,23 @@
+{
+  "id": "audio_loudnorm",
+  "name": "음량 맞추기",
+  "description": "여러 파일의 소리 크기를 같은 기준으로 맞춥니다. 들쭉날쭉한 녹음을 고르게 할 때 씁니다.",
+  "category": "audio",
+  "inputs": ["audio/*", "video/*"],
+  "multi": true,
+  "batch": "each",
+  "engines": ["ffmpeg"],
+  "tier": 1,
+  "order": 2,
+  "output_task": "음량맞춤",
+  "keywords": ["음량", "노멀라이즈", "normalize", "loudnorm", "LUFS", "소리 크기", "평준화", "맞추기"],
+  "options": [
+    {
+      "id": "target", "type": "select", "label": "기준", "default": "youtube",
+      "choices": [
+        {"value": "youtube", "label": "유튜브·음악 (-14 LUFS)"},
+        {"value": "broadcast", "label": "방송 (-23 LUFS)"}
+      ]
+    }
+  ]
+}

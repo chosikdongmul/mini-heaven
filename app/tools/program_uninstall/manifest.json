@@ -1,0 +1,17 @@
+{
+  "id": "program_uninstall",
+  "name": "프로그램 강제 제거",
+  "description": "제어판에서 지워지지 않는 프로그램(경로를 찾을 수 없음 등)을 정리합니다. 먼저 정상 제거를 해 보고, 안 되면 남은 것을 골라 지워요. 폴더는 휴지통으로, 레지스트리는 백업한 뒤 지워서 되돌릴 수 있어요.",
+  "category": "etc",
+  "inputs": [],
+  "inputs_optional": true,
+  "instant": true,
+  "multi": false,
+  "batch": "each",
+  "engines": [],
+  "tier": 3,
+  "order": 5,
+  "output_task": "제거",
+  "keywords": ["프로그램 삭제", "제거", "언인스톨", "uninstall", "강제 삭제", "강제 제거", "지워지지 않는", "경로를 찾을 수 없", "프로그램 추가 제거", "앱 및 기능", "찌꺼기", "잔여"],
+  "options": []
+}

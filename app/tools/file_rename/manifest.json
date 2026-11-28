@@ -1,0 +1,59 @@
+{
+  "id": "file_rename",
+  "name": "이름 일괄 변경",
+  "description": "여러 파일의 이름을 한꺼번에 바꿉니다. 바뀔 이름을 먼저 보여 주고, 마지막 작업은 되돌릴 수 있어요.",
+  "category": "files",
+  "inputs": ["*/*"],
+  "multi": true,
+  "batch": "all",
+  "engines": [],
+  "tier": 1,
+  "order": 1,
+  "output_task": "이름변경",
+  "keywords": ["이름", "파일명", "일괄", "변경", "번호", "날짜", "바꾸기", "rename", "정리"],
+  "options": [
+    {
+      "id": "mode", "type": "select", "label": "바꾸는 방법", "default": "number",
+      "choices": [
+        {"value": "number", "label": "번호 붙이기"},
+        {"value": "date", "label": "날짜 넣기"},
+        {"value": "replace", "label": "글자 바꾸기"}
+      ]
+    },
+    {"id": "name", "type": "text", "label": "새 이름", "default": "", "help": "비우면 원래 이름 뒤에 번호를 붙여요", "when": {"mode": ["number"]}},
+    {"id": "start", "type": "number", "label": "시작 번호", "default": 1, "min": 0, "max": 99999, "when": {"mode": ["number"]}},
+    {
+      "id": "digits", "type": "select", "label": "자릿수", "default": "auto", "when": {"mode": ["number"]},
+      "choices": [
+        {"value": "auto", "label": "자동"},
+        {"value": "2", "label": "01"},
+        {"value": "3", "label": "001"},
+        {"value": "4", "label": "0001"}
+      ]
+    },
+    {
+      "id": "date_source", "type": "select", "label": "날짜", "default": "taken", "when": {"mode": ["date"]},
+      "choices": [
+        {"value": "taken", "label": "찍은 날 (없으면 수정한 날)"},
+        {"value": "modified", "label": "수정한 날"}
+      ]
+    },
+    {
+      "id": "date_format", "type": "select", "label": "날짜 모양", "default": "dash", "when": {"mode": ["date"]},
+      "choices": [
+        {"value": "dash", "label": "2026-11-25"},
+        {"value": "compact", "label": "20261125"},
+        {"value": "korean", "label": "2026년 11월 25일"}
+      ]
+    },
+    {
+      "id": "position", "type": "select", "label": "넣을 곳", "default": "front", "when": {"mode": ["date"]},
+      "choices": [
+        {"value": "front", "label": "이름 앞"},
+        {"value": "back", "label": "이름 뒤"}
+      ]
+    },
+    {"id": "find", "type": "text", "label": "찾을 글자", "default": "", "when": {"mode": ["replace"]}},
+    {"id": "replace", "type": "text", "label": "바꿀 글자", "default": "", "help": "비우면 찾은 글자를 지워요", "when": {"mode": ["replace"]}}
+  ]
+}

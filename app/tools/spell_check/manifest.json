@@ -1,0 +1,18 @@
+{
+  "id": "spell_check",
+  "name": "맞춤법 교정",
+  "description": "글을 붙여 넣으면 띄어쓰기와 맞춤법을 고쳐 줍니다. 고친 곳을 하나씩 보고 받아들이거나 되돌릴 수 있어요. AI가 내 PC 안에서 고쳐서 글이 밖으로 나가지 않아요.",
+  "category": "etc",
+  "inputs": [".txt"],
+  "inputs_optional": true,
+  "instant": true,
+  "multi": false,
+  "batch": "each",
+  "engines": ["model_spellfix"],
+  "tier": 3,
+  "order": 1,
+  "output_task": "교정",
+  "options_label": "글 넣고 검사하기",
+  "keywords": ["맞춤법", "맞춤법 검사", "맞춤법 교정", "띄어쓰기", "오타", "교정", "검사기", "문법", "자소서", "글 고치기", "spell", "spelling"],
+  "options": []
+}

@@ -1,0 +1,24 @@
+{
+  "id": "pdf_compress",
+  "name": "PDF 압축",
+  "description": "PDF 용량을 줄입니다. 강하게 할수록 사진이 많이 들어간 PDF가 작아지지만 사진 화질이 낮아져요.",
+  "category": "document",
+  "inputs": [".pdf"],
+  "multi": true,
+  "batch": "each",
+  "engines": ["ghostscript"],
+  "tier": 2,
+  "order": 5,
+  "output_task": "압축",
+  "keywords": ["pdf", "압축", "용량", "줄이기", "작게", "compress"],
+  "options": [
+    {
+      "id": "strength", "type": "select", "label": "세기", "default": "medium",
+      "choices": [
+        {"value": "light", "label": "약하게 (화질 그대로)"},
+        {"value": "medium", "label": "보통 (화면·메일용)"},
+        {"value": "strong", "label": "강하게 (가장 작게)"}
+      ]
+    }
+  ]
+}

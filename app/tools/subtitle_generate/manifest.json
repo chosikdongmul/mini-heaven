@@ -1,0 +1,46 @@
+{
+  "id": "subtitle_generate",
+  "name": "자막 자동 생성",
+  "description": "영상·음성의 말을 알아듣고 자막 파일(SRT)을 만듭니다. AI가 내 PC 안에서 처리하고, 만든 뒤 바로 고칠 수 있어요.",
+  "category": "speech",
+  "inputs": ["video/*", "audio/*"],
+  "multi": true,
+  "batch": "each",
+  "engines": ["model_whisper"],
+  "tier": 2,
+  "order": 1,
+  "output_task": "자막",
+  "keywords": ["자막", "srt", "자막 만들기", "음성 인식", "stt", "whisper", "유튜브 자막", "ai"],
+  "options": [
+    {
+      "id": "language", "type": "select", "label": "말하는 언어", "default": "ko",
+      "choices": [
+        {"value": "ko", "label": "한국어"},
+        {"value": "en", "label": "영어"},
+        {"value": "ja", "label": "일본어"},
+        {"value": "zh", "label": "중국어"},
+        {"value": "auto", "label": "알아서"}
+      ]
+    },
+    {
+      "id": "speakers", "type": "select", "label": "말한 사람 나누기", "default": "off",
+      "help": "회의록처럼 '사람1·사람2'로 나눠요. 처음 한 번 AI 모델(약 45MB)을 받아요.",
+      "choices": [
+        {"value": "off", "label": "안 함"},
+        {"value": "auto", "label": "알아서"},
+        {"value": "2", "label": "2명"},
+        {"value": "3", "label": "3명"},
+        {"value": "4", "label": "4명"},
+        {"value": "5", "label": "5명"},
+        {"value": "6", "label": "6명"}
+      ]
+    },
+    {
+      "id": "accuracy", "type": "select", "label": "정확도", "default": "fast",
+      "choices": [
+        {"value": "fast", "label": "빠르게"},
+        {"value": "accurate", "label": "정확하게 (2~3배 오래)"}
+      ]
+    }
+  ]
+}

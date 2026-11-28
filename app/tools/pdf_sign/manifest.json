@@ -1,0 +1,36 @@
+{
+  "id": "pdf_sign",
+  "name": "서명·도장",
+  "description": "서명이나 도장을 먼저 만들어 두고(직접 그리기·그림 불러오기·이름 도장), PDF를 불러와 넣을 자리를 정합니다. 만든 서명·도장은 저장해 두고 다음에도 써요.",
+  "category": "document",
+  "inputs": [".pdf"],
+  "multi": false,
+  "batch": "each",
+  "engines": [],
+  "tier": 2,
+  "order": 7,
+  "output_task": "서명",
+  "prepare_label": "서명·도장 만들기",
+  "options_label": "넣을 자리 정하기",
+  "keywords": ["서명", "사인", "도장", "날인", "인감", "이름 도장", "pdf", "계약서", "서류"],
+  "options": [
+    {"id": "image", "type": "image", "label": "서명 그림", "default": ""},
+    {"id": "box", "type": "box", "label": "자리", "default": {"x": 0.62, "y": 0.82, "w": 0.24}},
+    {
+      "id": "pen", "type": "select", "label": "펜 색", "default": "#1f2430", "hidden": true,
+      "choices": [
+        {"value": "#1f2430", "label": "검정"},
+        {"value": "#1d4fb8", "label": "파랑"},
+        {"value": "#c0262d", "label": "빨강"}
+      ]
+    },
+    {
+      "id": "pages", "type": "select", "label": "넣을 쪽", "default": "last",
+      "choices": [
+        {"value": "last", "label": "마지막 쪽"},
+        {"value": "first", "label": "첫 쪽"},
+        {"value": "all", "label": "모든 쪽"}
+      ]
+    }
+  ]
+}

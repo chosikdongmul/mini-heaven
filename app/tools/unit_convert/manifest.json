@@ -1,0 +1,17 @@
+{
+  "id": "unit_convert",
+  "name": "단위 변환",
+  "description": "길이·무게·넓이(평↔㎡)·부피·온도·시간·속도·데이터 용량을 바로 바꿔 봅니다. 평·근·돈 같은 우리 단위도 됩니다.",
+  "category": "etc",
+  "inputs": [],
+  "inputs_optional": true,
+  "instant": true,
+  "multi": false,
+  "batch": "each",
+  "engines": [],
+  "tier": 3,
+  "order": 3,
+  "output_task": "변환",
+  "keywords": ["단위", "변환", "환산", "평", "제곱미터", "㎡", "근", "돈", "인치", "피트", "파운드", "온도", "섭씨", "화씨", "시간", "분", "초", "속도", "용량", "기가", "메가", "길이", "무게", "넓이", "부피"],
+  "options": []
+}

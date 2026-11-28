@@ -1,0 +1,66 @@
+{
+  "id": "media_download",
+  "name": "영상·음원 다운로드",
+  "description": "유튜브 등의 링크로 영상(MP4)이나 소리(MP3·M4A)를 받습니다.",
+  "category": "download",
+  "inputs": [],
+  "link": true,
+  "multi": false,
+  "batch": "each",
+  "engines": ["yt-dlp", "ffmpeg", "deno"],
+  "tier": 1,
+  "order": 1,
+  "output_task": "다운로드",
+  "keywords": ["다운로드", "유튜브", "youtube", "받기", "저장", "mp3", "mp4", "영상 받기", "음원 받기", "재생목록", "yt-dlp"],
+  "options": [
+    {"id": "url", "type": "text", "label": "링크", "default": ""},
+    {
+      "id": "format", "type": "select", "label": "받을 형식", "default": "mp4",
+      "choices": [
+        {"value": "mp4", "label": "영상 (MP4)"},
+        {"value": "mp3", "label": "소리만 (MP3)"},
+        {"value": "m4a", "label": "소리만 (M4A)"}
+      ]
+    },
+    {
+      "id": "quality", "type": "select", "label": "화질", "default": "1080",
+      "when": {"format": ["mp4"]},
+      "choices": [
+        {"value": "best", "label": "최고"},
+        {"value": "1080", "label": "1080p"},
+        {"value": "720", "label": "720p"},
+        {"value": "480", "label": "480p"}
+      ]
+    },
+    {
+      "id": "audio_quality", "type": "select", "label": "음질", "default": "192",
+      "when": {"format": ["mp3", "m4a"]},
+      "choices": [
+        {"value": "320", "label": "320kbps"},
+        {"value": "192", "label": "192kbps"},
+        {"value": "128", "label": "128kbps"}
+      ]
+    },
+    {"id": "live", "type": "toggle", "label": "실시간 방송", "default": false, "hidden": true},
+    {
+      "id": "live_minutes", "type": "select", "label": "녹화 길이", "default": "0", "when": {"live": ["true"]},
+      "help": "중간에 '녹화 끝내고 저장'을 누르면 그때까지 저장돼요.",
+      "choices": [
+        {"value": "0", "label": "끝낼 때까지"},
+        {"value": "10", "label": "10분"},
+        {"value": "30", "label": "30분"},
+        {"value": "60", "label": "1시간"},
+        {"value": "120", "label": "2시간"},
+        {"value": "240", "label": "4시간"}
+      ]
+    },
+    {"id": "playlist", "type": "toggle", "label": "재생목록 전체 받기", "default": false},
+    {"id": "subtitles", "type": "toggle", "label": "자막도 받기 (한국어·영어, SRT)", "default": false, "advanced": true},
+    {"id": "thumbnail", "type": "toggle", "label": "썸네일 그림도 저장", "default": false, "advanced": true},
+    {
+      "id": "h264", "type": "toggle", "label": "어디서나 재생되게 H.264로 바꾸기",
+      "help": "오래된 기기나 편집 프로그램용. 받은 뒤 다시 압축해서 시간이 더 걸려요.",
+      "default": false, "advanced": true, "when": {"format": ["mp4"]}
+    }
+  ]
+}

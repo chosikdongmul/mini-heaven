@@ -1,0 +1,31 @@
+{
+  "id": "image_to_pdf",
+  "name": "이미지 → PDF",
+  "description": "사진·그림 여러 장을 넣은 순서대로 PDF 한 개로 묶습니다. 아이폰 사진(HEIC)도 됩니다.",
+  "category": "document",
+  "inputs": ["image/*"],
+  "multi": true,
+  "batch": "all",
+  "engines": [],
+  "tier": 2,
+  "order": 6,
+  "output_task": "PDF",
+  "keywords": ["pdf", "사진", "이미지", "그림", "묶기", "스캔", "jpg", "heic", "변환"],
+  "options": [
+    {
+      "id": "page", "type": "select", "label": "용지", "default": "a4",
+      "choices": [
+        {"value": "a4", "label": "A4 (사진 방향에 맞춰)"},
+        {"value": "fit", "label": "사진 크기 그대로"}
+      ]
+    },
+    {
+      "id": "margin", "type": "select", "label": "여백", "default": "small", "when": {"page": ["a4"]},
+      "choices": [
+        {"value": "none", "label": "없음"},
+        {"value": "small", "label": "좁게"},
+        {"value": "normal", "label": "보통"}
+      ]
+    }
+  ]
+}

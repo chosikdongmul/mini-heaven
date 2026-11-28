@@ -1,0 +1,105 @@
+{
+  "id": "video_edit",
+  "name": "영상 편집",
+  "description": "자르기·회전·배속·화면 비율·페이드·볼륨·잡음 제거·보컬 분리·용량 맞추기를 한 번에 합니다. 화질이 덜 깎이게 마지막에 한 번만 압축해요.",
+  "category": "video",
+  "inputs": ["video/*", "audio/*"],
+  "multi": false,
+  "batch": "each",
+  "engines": ["ffmpeg"],
+  "tier": 2,
+  "order": 0,
+  "output_task": "편집",
+  "keywords": ["편집", "영상 편집", "동영상 편집", "자르기", "컷", "회전", "배속", "크롭", "비율", "페이드", "볼륨", "잡음", "보컬", "MR", "용량", "압축", "카톡", "쇼츠", "릴스", "edit"],
+  "options": [
+    {"id": "segments", "type": "segments", "label": "구간", "default": []},
+
+    {
+      "id": "rotate", "type": "select", "label": "돌리기", "default": "0", "section": "screen", "video_only": true,
+      "choices": [
+        {"value": "0", "label": "그대로"},
+        {"value": "90", "label": "오른쪽 90°"},
+        {"value": "270", "label": "왼쪽 90°"},
+        {"value": "180", "label": "180°"}
+      ]
+    },
+    {"id": "flip", "type": "toggle", "label": "좌우 뒤집기", "default": false, "section": "screen", "video_only": true},
+    {
+      "id": "crop", "type": "select", "label": "화면 비율", "default": "none", "section": "screen", "video_only": true,
+      "help": "가운데를 남기고 잘라요.",
+      "choices": [
+        {"value": "none", "label": "그대로"},
+        {"value": "16:9", "label": "가로 16:9"},
+        {"value": "9:16", "label": "세로 9:16 (쇼츠·릴스)"},
+        {"value": "1:1", "label": "정사각형 1:1"},
+        {"value": "4:5", "label": "세로 4:5 (인스타)"}
+      ]
+    },
+
+    {
+      "id": "speed", "type": "select", "label": "속도", "default": "1", "section": "timing",
+      "choices": [
+        {"value": "0.5", "label": "0.5배"},
+        {"value": "0.75", "label": "0.75배"},
+        {"value": "1", "label": "그대로"},
+        {"value": "1.25", "label": "1.25배"},
+        {"value": "1.5", "label": "1.5배"},
+        {"value": "2", "label": "2배"}
+      ]
+    },
+    {"id": "fade_in", "type": "number", "label": "처음에 서서히 나타나기", "unit": "초", "default": 0, "min": 0, "max": 30, "step": 0.5, "section": "timing", "help": "0이면 안 해요."},
+    {"id": "fade_out", "type": "number", "label": "끝에 서서히 사라지기", "unit": "초", "default": 0, "min": 0, "max": 30, "step": 0.5, "section": "timing"},
+
+    {
+      "id": "audio_mode", "type": "select", "label": "소리", "default": "keep", "section": "sound",
+      "choices": [
+        {"value": "keep", "label": "그대로"},
+        {"value": "inst", "label": "목소리 빼기 (반주만)"},
+        {"value": "vocals", "label": "목소리만 남기기"},
+        {"value": "mute", "label": "소리 없애기"}
+      ]
+    },
+    {
+      "id": "vocal_quality", "type": "select", "label": "분리 품질", "default": "fast", "section": "sound",
+      "when": {"audio_mode": ["inst", "vocals"]},
+      "help": "AI가 내 PC 안에서 나눠요. 처음 한 번 모델(약 64MB)을 받아요.",
+      "choices": [
+        {"value": "fast", "label": "빠름"},
+        {"value": "accurate", "label": "고품질 (시간 약 1.6배)"}
+      ]
+    },
+    {
+      "id": "denoise", "type": "select", "label": "잡음 제거", "default": "off", "section": "sound",
+      "when": {"audio_mode": ["keep", "inst", "vocals"]},
+      "choices": [
+        {"value": "off", "label": "안 함"},
+        {"value": "light", "label": "약하게"},
+        {"value": "medium", "label": "보통"},
+        {"value": "strong", "label": "강하게"}
+      ]
+    },
+    {"id": "volume", "type": "number", "label": "볼륨", "unit": "%", "default": 100, "min": 0, "max": 400, "step": 10, "section": "sound",
+     "when": {"audio_mode": ["keep", "inst", "vocals"]}, "help": "100이면 그대로예요."},
+
+    {
+      "id": "size", "type": "select", "label": "용량", "default": "keep", "section": "save", "video_only": true,
+      "choices": [
+        {"value": "keep", "label": "화질 그대로"},
+        {"value": "kakao", "label": "카톡용 (100MB)"},
+        {"value": "mail", "label": "메일용 (25MB)"},
+        {"value": "custom", "label": "직접 입력"}
+      ]
+    },
+    {"id": "size_mb", "type": "number", "label": "목표 용량", "unit": "MB", "default": 50, "min": 1, "max": 4000, "section": "save", "video_only": true, "when": {"size": ["custom"]}},
+    {
+      "id": "resolution", "type": "select", "label": "화면 크기", "default": "auto", "section": "save", "video_only": true,
+      "help": "알아서: 용량을 맞출 때만 필요한 만큼 줄여요.",
+      "choices": [
+        {"value": "auto", "label": "알아서"},
+        {"value": "1080", "label": "1080p"},
+        {"value": "720", "label": "720p"},
+        {"value": "480", "label": "480p"}
+      ]
+    }
+  ]
+}

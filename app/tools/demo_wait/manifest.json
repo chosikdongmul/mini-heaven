@@ -1,0 +1,35 @@
+{
+  "id": "demo_wait",
+  "name": "시험 도구",
+  "description": "정해진 시간만큼 기다렸다가 작은 텍스트 파일을 만듭니다. 화면과 작업 흐름을 확인하는 용도입니다.",
+  "category": "etc",
+  "inputs": ["*/*"],
+  "multi": true,
+  "batch": "each",
+  "engines": [],
+  "tier": 0,
+  "order": 999,
+  "output_task": "시험",
+  "keywords": ["시험", "테스트", "test", "demo", "대기"],
+  "options": [
+    {
+      "id": "seconds",
+      "type": "number",
+      "label": "기다릴 시간(초)",
+      "default": 10,
+      "min": 1,
+      "max": 120
+    },
+    {
+      "id": "outcome",
+      "type": "select",
+      "label": "결과",
+      "default": "done",
+      "advanced": true,
+      "choices": [
+        {"value": "done", "label": "완료"},
+        {"value": "fail", "label": "실패 (오류 화면 보기)"}
+      ]
+    }
+  ]
+}

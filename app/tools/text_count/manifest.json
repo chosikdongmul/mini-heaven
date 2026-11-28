@@ -1,0 +1,17 @@
+{
+  "id": "text_count",
+  "name": "글자 수 세기",
+  "description": "글을 붙여 넣으면 공백 포함·제외 글자 수, 바이트, 원고지 매수를 바로 셉니다. 자기소개서·과제 쓸 때 씁니다.",
+  "category": "etc",
+  "inputs": [".txt"],
+  "inputs_optional": true,
+  "instant": true,
+  "multi": false,
+  "batch": "each",
+  "engines": [],
+  "tier": 2,
+  "order": 2,
+  "output_task": "세기",
+  "keywords": ["글자 수", "글자수", "자소서", "자기소개서", "원고지", "바이트", "공백", "세기", "카운트"],
+  "options": []
+}
