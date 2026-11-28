@@ -111,7 +111,7 @@ def run(fixtures: Path, report_file: Path, network: bool) -> int:
         ("file_diff", [w("가계부 11월.xlsx"), w("가계부 11월 (옛 형식).xls")], {}),
         ("file_diff_text", [str(cp949), str(cp949_new)], {}),
         ("vocal_separate", [w("노래 샘플.mp3")], {"stems": "both", "quality": "fast"}),
-        ("screen_record", [], {"target": "full", "format": "mp4", "review": False}),
+        ("screen_record", [], {"target": "full", "format": "mp4", "review": False, "ready": False}),
         ("text_speak", [], {"text": "자체 점검 중이에요. 이 문장을 읽고 있어요.", "format": "mp3"}),
         # 원본 이름을 바꾸므로 맨 끝에(끝나고 되돌리기도 확인)
         ("file_rename", [w("아이폰 세로 사진.heic"), w("목소리 녹음.wav")], {"mode": "number", "name": "점검"}),

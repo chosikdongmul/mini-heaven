@@ -46,6 +46,13 @@ export function RecordReview({ job, format }: { job: Job; format: string }) {
   };
   const decide = async (action: "save" | "again" | "discard") => {
     setBusy(true);
+    // 영상을 멈추고 파일을 놓아준다(긴 녹화를 재생하는 중이면 파일이 열려 있다)
+    const v = video.current;
+    if (v) {
+      v.pause();
+      v.removeAttribute("src");
+      v.load();
+    }
     await (await getApi()).record_review(job.id, action, start, end);
   };
   const trimmed = start > 0.05 || end < info.duration - 0.05;

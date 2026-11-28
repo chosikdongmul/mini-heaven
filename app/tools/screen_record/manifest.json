@@ -25,6 +25,7 @@
     {"id": "hwnd", "type": "text", "label": "창", "default": "", "hidden": true},
     {"id": "mic", "type": "text", "label": "마이크", "default": "", "hidden": true},
     {"id": "review", "type": "toggle", "label": "끝나면 확인하고 저장", "default": true, "hidden": true},
+    {"id": "ready", "type": "toggle", "label": "고른 뒤 '녹화 시작'을 눌러 시작", "default": true, "hidden": true},
     {
       "id": "format", "type": "select", "label": "저장 형식", "default": "mp4",
       "choices": [

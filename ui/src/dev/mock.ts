@@ -390,6 +390,9 @@ export function createMockApi(): Api {
     async record_pick_region() {
       return { x: 100, y: 100, w: 1280, h: 720 };
     },
+    async record_start() {
+      return true;
+    },
     async record_review() {
       return true;
     },

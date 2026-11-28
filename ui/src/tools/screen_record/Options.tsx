@@ -77,6 +77,35 @@ export function ScreenRecordOptions({
 
   if (reviewing) return <RecordReview job={reviewing} format={String(values.format ?? "mp4")} />;
 
+  // 고른 뒤 준비 상태: 막대의 [녹화 시작]·Ctrl+Alt+R, 또는 여기서 시작·취소
+  const preparing = Object.values(jobs).find(
+    (j) =>
+      j.tool_id === "screen_record" &&
+      j.state === "running" &&
+      (j.message?.code === "rec_ready" || j.message?.code === "rec_countdown"),
+  );
+  if (preparing)
+    return (
+      <div className="record-live" data-testid="record-ready">
+        <span>
+          {preparing.message?.code === "rec_countdown"
+            ? t("record.countdown", { n: Number(preparing.message.params.n ?? 3) })
+            : t("record.ready")}
+        </span>
+        <button
+          className="btn danger"
+          onClick={async () => void (await getApi()).record_start()}
+          disabled={preparing.message?.code === "rec_countdown"}
+          data-testid="record-go"
+        >
+          {t("record.go")}
+        </button>
+        <button className="btn ghost" onClick={async () => void (await getApi()).record_stop()} data-testid="record-cancel">
+          {t("record.cancel")}
+        </button>
+      </div>
+    );
+
   if (recording)
     return (
       <div className="record-live" data-testid="record-live">

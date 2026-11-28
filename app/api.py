@@ -51,7 +51,7 @@ class Api:
         self._recframe = None
         from .core import recorder
 
-        recorder.hooks.update(begin=self._record_begin, end=self._record_end)
+        recorder.hooks.update(begin=self._record_begin, end=self._record_end, bar=self._record_bar)
 
     # --- 창 연결 (main.py) ---
     def _attach(self, window) -> None:
@@ -733,6 +733,21 @@ class Api:
 
         return recorder.review_decide(job_id, action, start, end)
 
+    def record_start(self) -> bool:
+        """준비 상태에서 녹화 시작(3·2·1 뒤)"""
+        from .core import recorder
+
+        return recorder.request_start(countdown=True)
+
+    def _record_bar(self, state: str, n: int = 0) -> None:
+        import json as _json
+
+        if self._recbar is not None:
+            try:
+                self._recbar.evaluate_js(f"window.setState && window.setState({_json.dumps(state)}, {int(n)})")
+            except Exception:
+                pass
+
     def record_stop(self) -> bool:
         from .core import recorder
 
@@ -747,9 +762,12 @@ class Api:
         if kind == "region" and box:
             self._recframe = recframe.show(box)  # 꿀캠처럼 녹화 영역 둘레에 테두리
         size = f"{box[2]}×{box[3]} · Ctrl+Alt+R" if box else "Ctrl+Alt+R"
+        ready = not recorder.START.is_set()  # 바로 찍지 않고 [녹화 시작]을 기다리는지
         self._recbar = recbar.show(recorder.request_stop, "■ 끝내기", size, on_pause=recorder.toggle_pause,
-                                   pause_label="Ⅱ 일시정지", resume_label="● 다시 시작", box=box if kind == "region" else None)
-        self._rec_hotkey = capture.Hotkey(recorder.request_stop, key="R")
+                                   pause_label="Ⅱ 일시정지", resume_label="● 다시 시작", box=box if kind == "region" else None,
+                                   on_start=recorder.request_start, ready=ready, ready_label="녹화 준비",
+                                   go_label="● 녹화 시작", cancel_label="취소")
+        self._rec_hotkey = capture.Hotkey(recorder.hotkey_action, key="R")  # 준비 중이면 시작, 녹화 중이면 끝내기
         if not self._rec_hotkey.start():
             self._rec_hotkey = None
 

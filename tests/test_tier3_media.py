@@ -23,7 +23,7 @@ def api(tmp_path):
 
 def record(api, options, seconds=2.0, stop="stop"):
     api.clear_finished()
-    [job] = api.run_tool("screen_record", [], {"review": False, **options})
+    [job] = api.run_tool("screen_record", [], {"review": False, "ready": False, **options})
     deadline = time.time() + 15
     while time.time() < deadline and not recorder.live.is_set():
         if api.list_jobs()[0]["state"] in ("failed", "done"):
@@ -201,7 +201,7 @@ def test_silent_video_fails_clearly(api):
 def _review_and(api, action, start=0.0, end=None, seconds=3.0):
     """확인 창을 쓰는 녹화: 끝내면 확인을 기다리고(rec_review), 화면처럼 결정을 보낸다"""
     api.clear_finished()
-    [job] = api.run_tool("screen_record", [], {"target": "full", "format": "mp4"})
+    [job] = api.run_tool("screen_record", [], {"target": "full", "format": "mp4", "ready": False})
     deadline = time.time() + 15
     while time.time() < deadline and not recorder.live.is_set():
         time.sleep(0.05)
@@ -255,7 +255,83 @@ def test_region_on_other_monitor_uses_gfxcapture(tmp_path):
     assert "gfxcapture=hmonitor=" in recorder.source_filter(target, 30)
     out = tmp_path / "다른 모니터.mkv"
     rec = recorder.Recording(target, out, fps=30, size_hint=(400, 300))
+    deadline = time.time() + 15  # 실제 녹화처럼 첫 장면이 올 때까지 기다린 뒤(gfxcapture 는 시작이 느릴 때가 있다)
+    while rec.frames == 0 and rec.alive() and time.time() < deadline:
+        time.sleep(0.1)
     time.sleep(2.0)
     rec.stop()
     info = media.probe(out)
     assert (info["width"], info["height"]) == (400, 300), rec.error_text
+
+
+def test_ready_waits_for_start_and_cancel(api):
+    """고른 뒤 바로 찍지 않고 '녹화 시작'을 기다린다. 준비 중 끝내기는 취소(아무것도 저장 안 함)"""
+    api.clear_finished()
+    [job] = api.run_tool("screen_record", [], {"target": "full", "format": "mp4", "review": False})
+    deadline = time.time() + 15
+    while time.time() < deadline:
+        j = next(j for j in api.list_jobs() if j["id"] == job["id"])
+        if (j["message"] or {}).get("code") == "rec_ready":
+            break
+        time.sleep(0.1)
+    assert (j["message"] or {}).get("code") == "rec_ready"
+    time.sleep(1.0)
+    assert not recorder.live.is_set()  # 아직 안 찍음
+    assert api.record_stop()  # 준비 중 끝내기 = 취소
+    assert api._queue.wait_all(30)
+    j = next(j for j in api.list_jobs() if j["id"] == job["id"])
+    assert j["state"] == "canceled" and not j["outputs"]
+    assert not recorder.is_recording()
+
+
+def test_ready_then_start_with_countdown(api):
+    api.clear_finished()
+    [job] = api.run_tool("screen_record", [], {"target": "full", "format": "mp4", "review": False})
+    deadline = time.time() + 15
+    while time.time() < deadline and (next(j for j in api.list_jobs() if j["id"] == job["id"])["message"] or {}).get("code") != "rec_ready":
+        time.sleep(0.1)
+    t0 = time.time()
+    assert api.record_start()
+    while not recorder.live.is_set() and time.time() - t0 < 15:
+        time.sleep(0.05)
+    assert time.time() - t0 >= 2.8  # 3·2·1 뒤에 시작
+    time.sleep(1.5)
+    assert api.record_stop()
+    assert api._queue.wait_all(60)
+    j = next(j for j in api.list_jobs() if j["id"] == job["id"])
+    assert j["state"] == "done", j["error"]
+    assert 1.0 < media.probe(Path(j["outputs"][0]))["duration"] < 3.5
+
+
+def test_save_while_preview_is_open(api):
+    """긴 녹화를 확인 창에서 재생하는 중(확인용 파일이 열려 있음)에 [저장]을 눌러도 실패하지 않는다(0.7.0 에서 실패하던 문제)"""
+    api.clear_finished()
+    [job] = api.run_tool("screen_record", [], {"target": "full", "format": "mp4", "ready": False})
+    deadline = time.time() + 15
+    while time.time() < deadline and not recorder.live.is_set():
+        time.sleep(0.05)
+    time.sleep(2.0)
+    assert api.record_stop()
+    msg = None
+    deadline = time.time() + 30
+    while time.time() < deadline and not msg:
+        j = next(j for j in api.list_jobs() if j["id"] == job["id"])
+        if (j["message"] or {}).get("code") == "rec_review":
+            msg = j["message"]["params"]
+        time.sleep(0.1)
+    with open(msg["path"], "rb") as playing:  # 화면이 아직 읽는 중
+        playing.read(4096)
+        assert api.record_review(job["id"], "save", 0, msg["duration"])
+        assert api._queue.wait_all(60)
+    j = next(j for j in api.list_jobs() if j["id"] == job["id"])
+    assert j["state"] == "done", j["error"]
+    assert Path(j["outputs"][0]).stat().st_size > 0
+
+
+def test_failure_is_logged(api, capsys):
+    """작업이 실패하면 앱 기록(설치본은 logs\app.log)에 도구·오류·자세한 내용이 남는다"""
+    api.clear_finished()
+    api.run_tool("screen_record", [], {"target": "region", "region": "", "ready": False})
+    assert api._queue.wait_all(20)
+    err = capsys.readouterr().err
+    assert "작업 실패 screen_record" in err and "record_no_region" in err

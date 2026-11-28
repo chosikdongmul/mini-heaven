@@ -438,6 +438,7 @@ export interface Api {
   record_pick_region(): Promise<{ x: number; y: number; w: number; h: number } | null>;
   record_pick_window(): Promise<{ hwnd: number; w: number; h: number } | null>;
   record_stop(): Promise<boolean>;
+  record_start(): Promise<boolean>;
   record_review(jobId: string, action: "save" | "again" | "discard", start: number, end: number): Promise<boolean>;
   uninstall_scan(id: string): Promise<{ program?: UninstallProgram; items?: UninstallItem[]; error?: string }>;
   uninstall_run(id: string): Promise<string>;

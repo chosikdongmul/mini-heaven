@@ -11,7 +11,7 @@ import ctypes
 import datetime as dt
 import time
 
-from app.core import media, recorder
+from app.core import engines, media, recorder
 from app.core.jobs import ToolError
 
 
@@ -84,7 +84,8 @@ def run(ctx, inputs, options):
     mkv = folder / f"화면 녹화 {stamp}.mkv"
     parts: list = []  # 일시정지로 나뉜 조각들
     recorder.encoder()  # 처음이면 인코더를 시험해 고른다(창을 내리기 전에)
-    recorder.begin_session(target.kind, target.box)
+    ready = bool(options.get("ready", True))
+    recorder.begin_session(target.kind, target.box, ready=ready)
     rec = None
     recorded = 0.0  # 일시정지를 뺀 녹화 시간
     mic = str(options.get("mic") or "")
@@ -96,6 +97,10 @@ def run(ctx, inputs, options):
 
     try:
         ctx.sleep(0.5)  # 내 창이 내려가는 동안
+        # 준비: 고른 영역 테두리와 막대의 [녹화 시작]을 눌러야(또는 Ctrl+Alt+R) 찍기 시작
+        if not recorder.wait_start(lambda code, **p: ctx.progress(0.0, code, **p)):
+            raise engines.Cancelled()
+        recorder.bar("recording")
         rec = start()
         for _ in range(100):  # 실제로 찍기 시작할 때까지(최대 10초). 창 녹화는 창이 바뀔 때만 장면이 온다
             if rec.frames > 0 or not rec.alive():
@@ -176,8 +181,8 @@ def _review(ctx, mkv, info) -> dict:
 
     folder = paths.data_dir() / "rec-review"
     folder.mkdir(parents=True, exist_ok=True)
-    for old in folder.glob("*.mp4"):  # 지난번 것이 남아 있으면
-        old.unlink(missing_ok=True)
+    for old in folder.glob("*.mp4"):  # 지난번 것이 남아 있으면(아직 열려 있으면 다음에)
+        _remove_quietly(old)
     preview = folder / f"review-{uuid.uuid4().hex[:8]}.mp4"
     try:
         media.run_ffmpeg(ctx, ["-i", str(mkv), "-map", "0", "-c", "copy", "-movflags", "+faststart", str(preview)],
@@ -186,4 +191,17 @@ def _review(ctx, mkv, info) -> dict:
                      width=info["width"] or 0, height=info["height"] or 0, size=mkv.stat().st_size)
         return recorder.review_wait(ctx.job_id, ctx.cancelled)
     finally:
-        preview.unlink(missing_ok=True)
+        # 화면이 아직 확인용 영상을 읽는 중이면(긴 녹화를 재생하다 바로 [저장]) 윈도우가 지우기를 막는다.
+        # 그 때문에 녹화 전체가 실패하던 문제: 못 지우면 두었다가 다음 녹화 때 지운다.
+        _remove_quietly(preview)
+
+
+def _remove_quietly(path) -> None:
+    import time
+
+    for _ in range(10):
+        try:
+            path.unlink(missing_ok=True)
+            return
+        except OSError:
+            time.sleep(0.2)

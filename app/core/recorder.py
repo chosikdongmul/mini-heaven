@@ -215,8 +215,10 @@ def gif_filter(width: int = 800, fps: int = 12) -> str:
 
 STOP = threading.Event()  # 막대·단축키·앱의 '끝내기' 버튼이 모두 이것을 켠다
 PAUSED = threading.Event()  # 막대의 '일시정지'(켜져 있는 동안은 찍지 않는다)
+START = threading.Event()  # 준비 상태에서 '녹화 시작'(막대 단추·Ctrl+Alt+R·앱 단추)
+_start_opts = {"countdown": True}
 # 앱(api.py)이 채운다: begin() 녹화 시작 직전(내 창 내리기·막대·단축키), end() 끝난 뒤(되돌리기)
-hooks: dict = {"begin": None, "end": None}
+hooks: dict = {"begin": None, "end": None, "bar": None}  # bar(state, n): 막대 모양 바꾸기(ready·count·recording)
 _active = threading.Event()
 live = threading.Event()  # FFmpeg가 실제로 파일을 쓰기 시작했음
 
@@ -230,6 +232,50 @@ def request_stop() -> bool:
         return False
     STOP.set()
     return True
+
+
+def request_start(countdown: bool = True) -> bool:
+    """준비 상태에서 녹화를 시작한다. countdown 이면 3·2·1 뒤에"""
+    if not _active.is_set() or START.is_set():
+        return False
+    _start_opts["countdown"] = countdown
+    START.set()
+    return True
+
+
+def hotkey_action() -> None:
+    """Ctrl+Alt+R: 준비 중이면 바로 시작, 녹화 중이면 끝내기"""
+    if _active.is_set() and not START.is_set():
+        request_start(countdown=False)
+    else:
+        request_stop()
+
+
+def bar(state: str, n: int = 0) -> None:
+    if hooks.get("bar"):
+        try:
+            hooks["bar"](state, n)
+        except Exception:
+            pass
+
+
+def wait_start(progress) -> bool:
+    """'녹화 시작'을 기다린다(그동안 progress('rec_ready')). 시작이면 True, 준비 중에 끝내기(취소)면 False.
+    progress 는 작업이 취소되면 예외를 낸다."""
+    shown = 0.0
+    while not START.wait(0.1):
+        if STOP.is_set():
+            return False
+        if time.time() - shown > 0.5:
+            shown = time.time()
+            progress("rec_ready")
+    if _start_opts["countdown"]:
+        for n in (3, 2, 1):
+            bar("count", n)
+            progress("rec_countdown", n=n)
+            if STOP.wait(1.0):
+                return False
+    return not STOP.is_set()
 
 
 def toggle_pause() -> bool:
@@ -291,9 +337,14 @@ def join_parts(parts: list[Path], out: Path) -> None:
             p.unlink(missing_ok=True)
 
 
-def begin_session(kind: str, box: tuple[int, int, int, int] | None = None) -> None:
+def begin_session(kind: str, box: tuple[int, int, int, int] | None = None, ready: bool = True) -> None:
+    """ready: 바로 찍지 않고 '녹화 시작'을 기다린다(막대에 [녹화 시작] [취소])"""
     STOP.clear()
     PAUSED.clear()
+    if ready:
+        START.clear()
+    else:
+        START.set()
     live.clear()
     _active.set()
     if hooks["begin"]:
@@ -306,6 +357,7 @@ def begin_session(kind: str, box: tuple[int, int, int, int] | None = None) -> No
 def end_session() -> None:
     _active.clear()
     PAUSED.clear()
+    START.clear()
     live.clear()
     if hooks["end"]:
         try:

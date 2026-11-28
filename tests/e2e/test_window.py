@@ -1706,6 +1706,14 @@ def test_stage6_program_uninstall(tmp_path, monkeypatch):
         purge(root, under=True)
 
 
+def _press_bar_start(webview, recbar, report):
+    """녹화 막대가 '준비'로 뜨면(바로 찍지 않음) 막대의 [● 녹화 시작]을 누른다"""
+    bar = wait_for(lambda: next((w for w in webview.windows if w.title == recbar.TITLE), None), 15)
+    wait_for(lambda: bar.evaluate_js("document.body.className") == "ready", 10)
+    report["bar_ready"] = True
+    bar.evaluate_js("document.getElementById('go').click()")
+
+
 def test_stage6_screen_record(tmp_path):
     """화면 녹화: 시작하면 앱 창이 내려가고 맨 위에 막대가 뜨며(녹화에는 안 찍히게 설정), 끝내면 저장되고 창이 돌아온다.
     찍은 영상은 시험이 끝나면 지운다."""
@@ -1766,6 +1774,8 @@ def test_stage6_screen_record(tmp_path):
             report["encoder"] = wait_for(lambda: js("document.querySelector('[data-testid=record-encoder]')?.textContent"), 20)
             report["run_label"] = js("document.querySelector('[data-testid=run]')?.textContent")
             click("[data-testid=run]")
+            _press_bar_start(webview, recbar, report)
+            report["not_live_before"] = not recorder.live.is_set()  # 3·2·1 동안은 아직 안 찍음
             wait_for(lambda: recorder.live.is_set(), 20)
             time.sleep(1.5)
             report["minimized"] = bool(user32.IsIconic(app_hwnd()))
@@ -1798,6 +1808,7 @@ def test_stage6_screen_record(tmp_path):
         assert report["run_label"] == "녹화 시작"
         assert report["minimized"] and report["bar_excluded"] and report["live_button"]
         assert report["bar_gone"] and report["restored"]
+        assert report["bar_ready"] and report["not_live_before"]
         assert report["review_video"] and report["review_video"] > 1 and report["saved_before_ok"] == []
         out = Path(report["job"]["outputs"][0])
         assert out.suffix == ".mp4" and out.stat().st_size > 0
@@ -1875,6 +1886,9 @@ def test_record_region_quick_with_pause_and_gif(tmp_path):
               const W = innerWidth, H = innerHeight, ev = (t, x, y) => dispatchEvent(new MouseEvent(t, {clientX: x, clientY: y, bubbles: true}));
               ev('mousedown', W * 0.3, H * 0.3); ev('mousemove', W * 0.7, H * 0.7); ev('mouseup', W * 0.7, H * 0.7);
             })()""")
+            report["step"] = "ready"
+            wait_for(frame_windows, 10)  # 준비 상태에서도 영역 테두리
+            _press_bar_start(webview, recbar, report)
             report["step"] = "live"
             wait_for(lambda: recorder.live.is_set(), 20)
             report["step"] = "frames"

@@ -53,6 +53,19 @@ def _working_dir() -> Path | None:
     except OSError:
         return None
 
+
+def _log_failure(job) -> None:
+    """실패한 작업을 앱 기록(설치본은 logs\\app.log)에 남긴다: 언제·어느 도구·무슨 오류·자세한 내용"""
+    import sys
+
+    err = job.error or {}
+    detail = str(err.get("detail") or "").strip().replace("\n", "\n    ")
+    try:
+        print(f"[{time.strftime('%Y-%m-%d %H:%M:%S')}] 작업 실패 {job.tool_id} ({job.id}): {err.get('code')} {err.get('params') or ''}"
+              + (f"\n    {detail[:4000]}" if detail else ""), file=sys.stderr, flush=True)
+    except Exception:  # 기록을 못 남겨도 작업 처리는 계속
+        pass
+
 @dataclass
 class _Output:
     final: Path       # 원하는 최종 경로(번호는 확정할 때 붙임)
@@ -310,6 +323,7 @@ class JobQueue:
             ctx._discard()
             job.state = FAILED
             job.error = {"code": exc.code, "detail": exc.detail, "params": exc.params}
+            _log_failure(job)
         except engines.EngineMissing as exc:
             ctx._discard()
             job.state = FAILED
@@ -322,6 +336,7 @@ class JobQueue:
                 "detail": "".join(traceback.format_exception_only(exc)).strip(),
                 "params": {},
             }
+            _log_failure(job)
             traceback.print_exc()
         finally:
             job.finished = time.time()
