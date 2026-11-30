@@ -95,6 +95,7 @@ Source: "{#SourceDir}\*"; DestDir: "{app}"; Flags: ignoreversion recursesubdirs 
 
 [Icons]
 Name: "{group}\미니프로그램천국"; Filename: "{app}\MiniHeaven.exe"
+Name: "{group}\미니프로그램천국 사용 설명서"; Filename: "{app}\사용 설명서.html"
 Name: "{group}\미니프로그램천국 지우기"; Filename: "{uninstallexe}"
 Name: "{userdesktop}\미니프로그램천국"; Filename: "{app}\MiniHeaven.exe"; Tasks: desktopicon
 

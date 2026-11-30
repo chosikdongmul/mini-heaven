@@ -12,6 +12,8 @@ import { OptionsForm } from "../../shell/OptionsForm";
 import type { CaptureShot } from "../../types";
 import type { ToolOptionsProps } from "../index";
 import { CaptureHistory } from "./History";
+import { pasteFromClipboard } from "../../store";
+import { useClipboardStatus } from "../../shell/usePaste";
 
 const TOOLS = [
   "select",
@@ -381,6 +383,7 @@ export function CaptureOptions({
 }: ToolOptionsProps) {
   const shotUrl = String(values.shot_url ?? "");
   const shotId = String(values.shot_id ?? "");
+  const clip = useClipboardStatus();
   const restore = useRef<{
     marks: Mark[];
     past: Mark[][];
@@ -717,6 +720,22 @@ export function CaptureOptions({
         >
           <Icon name="etc" size={16} />
           {t("capture.window")}
+        </button>
+        <button
+          className="btn"
+          onClick={async () => {
+            setBusy(true);
+            try {
+              if (await pasteFromClipboard()) setHistoryKey((k) => k + 1);
+            } finally {
+              setBusy(false);
+            }
+          }}
+          disabled={busy || disabled || !(clip.image || clip.files)}
+          title={t("capture.fromClipboardTip")}
+          data-testid="capture-clipboard"
+        >
+          {t("capture.fromClipboard")}
         </button>
       </div>
       {!shotUrl && <p className="muted small-hint">{t("capture.hint")}</p>}

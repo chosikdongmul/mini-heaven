@@ -48,6 +48,7 @@
 - 창 틀은 윈도우 기본 틀(끌기·스냅·최대화 그대로). 제목 줄 색만 `app/core/titlebar.py`(DWM)로 테마에 맞춘다(화면이 테마 바꿀 때 `api.set_titlebar`).
   PowerShell 5.1 스크립트(.ps1)는 BOM 있는 UTF-8로 저장한다(아니면 한글이 깨진다).
 - 도구 전용 옵션 화면: `ui/src/tools/<tool_id>/Options.tsx` → `ui/src/tools/index.ts`에 등록. 나머지는 매니페스트 options로 자동(`when`으로 조건부 표시).
+- 사용 설명서: 글은 `guide/guide.md`(사용자가 직접 고침, 쓰는 법은 파일 맨 위) + 그림 `guide/img`. `app/core/guide.py` 가 나눠 화면(`GuideView.tsx`)과 한 파일 HTML 문서(`scripts/make_guide_doc.py`, 설치본·시작 메뉴)를 만든다. 글을 TS 에 넣지 않는다. 그림 다시 찍기 `scripts/make_guide_shots.py`.
 - 설정: `%APPDATA%\MiniHeaven\settings.json` (테스트는 `MINIHEAVEN_HOME` 환경 변수로 바꿈).
 - 개발 단계: 0~4단계가 1차(도구 13개 + 설치 파일), 5단계 2차 도구(18개), 6단계 3차 도구. 지금 어디까지 했는지는 README의 "진행 상황".
 

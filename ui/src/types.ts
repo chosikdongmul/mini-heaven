@@ -385,6 +385,38 @@ export interface Bootstrap {
   open?: string[];
 }
 
+/** 사용 설명서(app/core/guide.py 가 guide/guide.md 를 나눈 것). 글은 모두 파일에서 온다 */
+export interface GuideSpan {
+  t: string;
+  b?: boolean;
+  k?: boolean;
+}
+export type GuideBlock =
+  | { type: "p"; spans: GuideSpan[] }
+  | { type: "steps" | "list"; items: GuideSpan[][] }
+  | { type: "tip"; label: string; spans: GuideSpan[] };
+export interface GuideItem {
+  title: string;
+  images: string[];
+  caption: string;
+  tool: string | null;
+  blocks: GuideBlock[];
+}
+export interface GuideSection {
+  id: string;
+  name: string;
+  subtitle: string;
+  blocks: GuideBlock[];
+  items: GuideItem[];
+}
+export interface Guide {
+  title: string;
+  intro: GuideBlock[];
+  sections: GuideSection[];
+  footer: GuideBlock[];
+  problems: { code: "image_missing" | "tool_missing"; name: string; line: number }[];
+}
+
 /** app/api.py 의 Api 클래스와 같은 모양 */
 export interface Api {
   bootstrap(): Promise<Bootstrap>;
@@ -439,6 +471,9 @@ export interface Api {
   record_pick_window(): Promise<{ hwnd: number; w: number; h: number } | null>;
   record_stop(): Promise<boolean>;
   record_start(): Promise<boolean>;
+  clipboard_status(): Promise<{ image: boolean; files: boolean }>;
+  clipboard_inputs(): Promise<string[]>;
+  capture_from_clipboard(): Promise<CaptureShot | null>;
   record_review(jobId: string, action: "save" | "again" | "discard", start: number, end: number): Promise<boolean>;
   uninstall_scan(id: string): Promise<{ program?: UninstallProgram; items?: UninstallItem[]; error?: string }>;
   uninstall_run(id: string): Promise<string>;
@@ -448,6 +483,9 @@ export interface Api {
   qr_read(path: string): Promise<string[]>;
   read_text(path: string): Promise<string | null>;
   open_maker_page(): Promise<boolean>;
+  guide(): Promise<Guide | null>;
+  guide_image(name: string): Promise<string | null>;
+  guide_document(): Promise<string | null>;
   speaker_names(path: string): Promise<string[]>;
   rename_speakers(path: string, names: Record<string, string>): Promise<boolean>;
   spell_check(text: string): Promise<{ text?: string; changes?: SpellChange[]; error?: string }>;

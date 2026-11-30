@@ -2,7 +2,7 @@ import { useMemo, useState } from "react";
 import { Character } from "../characters/Character";
 import { t } from "../i18n";
 import { formatSize, normalize } from "../lib/format";
-import { passTo, setState, useStore } from "../store";
+import { navigate, passTo, setState, useStore } from "../store";
 import type { Manifest } from "../types";
 import { Icon } from "./Icon";
 import { ToolCard } from "./ToolCard";
@@ -121,6 +121,12 @@ export function Home() {
       <p className="hint">
         <Icon name="download" size={18} />
         {t("home.dropHint")}
+      </p>
+      <p className="hint">
+        <Icon name="book" size={18} />
+        <button className="link-btn" onClick={() => navigate({ name: "guide" })} data-testid="home-guide">
+          {t("home.guide")}
+        </button>
       </p>
       <p className="home-maker muted" data-testid="home-maker">
         {boot.app.maker.mark && <img src={boot.app.maker.mark} alt="" />}

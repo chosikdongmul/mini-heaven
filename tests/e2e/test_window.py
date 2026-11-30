@@ -2128,3 +2128,67 @@ def test_region_select_on_two_monitors(tmp_path, monkeypatch):
     assert report["overlays"] == 2 and report["closed"]
     w, h = report["shot"]
     assert abs(w - (W - half) / 2) <= 3 and abs(h - H / 2) <= 3  # 두 번째 모니터 크기의 절반
+
+
+def test_paste_from_clipboard(tmp_path, monkeypatch):
+    """클립보드에서 넣기: 그림 도구의 [클립보드에서 가져오기], 홈에서 Ctrl+V(끌어다 놓기처럼 추천), 화면 캡처에서 Ctrl+V(바로 열기).
+    사용자의 실제 클립보드는 건드리지 않게 내용을 흉내 낸다."""
+    if not (paths.UI_DIST / "index.html").is_file():
+        pytest.skip("ui/dist 가 없음")
+    import webview
+    from PIL import Image
+
+    from app.api import Api
+    from app.core import clipboard
+    from app.main import create_window
+
+    monkeypatch.setattr(clipboard, "grab", lambda: Image.new("RGB", (160, 90), (40, 160, 90)))
+    monkeypatch.setattr(clipboard, "status", lambda: {"image": True, "files": False})
+    api = Api()
+    window = create_window(api)
+    report: dict = {}
+
+    def js(code):
+        return window.evaluate_js(code)
+
+    def exists(selector):
+        return js(f"!!document.querySelector({json.dumps(selector)})")
+
+    def click(selector):
+        assert js(f"(() => {{ const el = document.querySelector({json.dumps(selector)}); if (!el) return false; el.click(); return true; }})()"), selector
+
+    ctrl_v = "dispatchEvent(new KeyboardEvent('keydown', {key: 'v', ctrlKey: true, bubbles: true}))"
+
+    def drive():
+        try:
+            wait_for(lambda: exists(".sidebar"), 30)
+            # 1) 홈에서 Ctrl+V → 끌어다 놓기처럼 쓸 수 있는 도구 추천
+            js(ctrl_v)
+            wait_for(lambda: exists("[data-testid=drop-result] .chip"), 10)
+            report["home_chip"] = js("document.querySelector('[data-testid=drop-result] .chip').textContent")
+            report["home_tools"] = js("document.querySelectorAll('[data-testid=drop-result] .card-grid > *').length")
+            # 2) 그림 도구: [클립보드에서 가져오기] 단추
+            click("[data-testid=nav-cat-image]")
+            wait_for(lambda: exists("[data-testid=nav-tool-image_convert]"))
+            click("[data-testid=nav-tool-image_convert]")
+            wait_for(lambda: exists("[data-testid=paste-clipboard]"), 10)
+            click("[data-testid=paste-clipboard]")
+            wait_for(lambda: exists("[data-testid=file-list] li"), 10)
+            report["tool_file"] = js("document.querySelector('[data-testid=file-list] li').textContent")
+            # 3) 화면 캡처: Ctrl+V 로 바로 열려 표시를 그릴 수 있음
+            click("[data-testid=nav-tool-screen_capture]")
+            wait_for(lambda: exists("[data-testid=capture-clipboard]"), 10)
+            js(ctrl_v)
+            report["canvas"] = wait_for(lambda: js("(() => { const c = document.querySelector('[data-testid=capture-canvas]'); return c && c.width > 10 ? [c.width, c.height] : null; })()"), 15)
+        except Exception as exc:
+            report["exception"] = repr(exc)
+        finally:
+            window.destroy()
+
+    webview.start(drive, private_mode=True)
+    api._media.stop()
+    print(json.dumps(report, ensure_ascii=False))
+    assert "exception" not in report, report
+    assert "클립보드 그림" in report["home_chip"] and report["home_tools"] > 0
+    assert "클립보드 그림" in report["tool_file"]
+    assert report["canvas"] == [160, 90]

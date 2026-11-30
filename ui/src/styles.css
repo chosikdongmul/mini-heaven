@@ -289,7 +289,7 @@ p {
   color: var(--mh-accent-text);
 }
 
-.nav-settings {
+.nav-guide {
   margin-top: 8px;
 }
 
@@ -603,6 +603,10 @@ p {
   color: var(--mh-accent-text);
   font-size: 13px;
   font-weight: 700;
+}
+
+.dropzone-buttons {
+  justify-content: center;
 }
 
 .dropzone {

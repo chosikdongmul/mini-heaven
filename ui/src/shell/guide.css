@@ -1,0 +1,281 @@
+/* 사용 설명서 화면(GuideView.tsx). 색·글꼴·모양은 테마 토큰(--mh-*)만 쓴다. */
+
+.page.guide {
+  max-width: 1040px;
+  gap: 28px;
+}
+
+.guide-head {
+  display: grid;
+  gap: 12px;
+}
+
+.guide-title-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.guide-head h1 {
+  font-size: 28px;
+  letter-spacing: -0.02em;
+}
+
+.guide-head p,
+.guide-section-head p {
+  max-width: 66ch;
+  line-height: 1.7;
+}
+
+.guide-toc {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 14px 0;
+  border-block: 1px solid var(--mh-border);
+}
+
+.guide-toc .chip {
+  cursor: pointer;
+  color: var(--mh-text);
+}
+
+.guide-section {
+  display: grid;
+  gap: 32px;
+  padding-top: 20px;
+  scroll-margin-top: 16px;
+}
+
+.guide-section-head {
+  display: grid;
+  gap: 6px;
+}
+
+.guide-tag {
+  font-size: 13px;
+  font-weight: 650;
+  letter-spacing: 0.08em;
+  color: var(--mh-accent-text);
+}
+
+.guide-section-head h2 {
+  font-size: 22px;
+  letter-spacing: -0.01em;
+}
+
+/* 기능 한 칸: 그림(왼쪽) + 설명(오른쪽). 좁은 창에서는 위아래로 */
+.guide-item {
+  display: grid;
+  grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+  gap: 28px;
+  align-items: start;
+}
+
+.guide-item:not(:has(.guide-figure)) {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+@media (max-width: 1080px) {
+  .guide-item {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 14px;
+  }
+}
+
+.guide-figure {
+  margin: 0;
+  display: grid;
+  gap: 10px;
+}
+
+.guide-figure figcaption {
+  font-size: 13px;
+}
+
+.guide-shot {
+  display: block;
+  width: 100%;
+  padding: 0;
+  border: 1px solid var(--mh-border);
+  border-radius: var(--mh-shape-radius);
+  overflow: hidden;
+  background: var(--mh-card);
+  box-shadow: var(--mh-shape-shadow);
+  cursor: zoom-in;
+  aspect-ratio: 1200 / 820;
+}
+
+.guide-shot:has(img) {
+  aspect-ratio: auto;
+}
+
+.guide-shot:disabled {
+  cursor: default;
+}
+
+.guide-shot img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.guide-shot:hover:not(:disabled) {
+  border-color: var(--mh-accent);
+}
+
+.guide-shot-empty {
+  display: grid;
+  place-items: center;
+  height: 100%;
+  color: var(--mh-text-muted);
+  font-size: 13px;
+}
+
+.guide-text {
+  min-width: 0;
+  display: grid;
+  gap: 12px;
+  line-height: 1.7;
+}
+
+.guide-text h3 {
+  font-size: 18px;
+}
+
+.guide-sub {
+  color: var(--mh-text-muted);
+  font-weight: 450;
+}
+
+.guide-steps,
+.guide-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  gap: 8px;
+}
+
+.guide-steps {
+  counter-reset: guide-step;
+}
+
+.guide-steps li {
+  counter-increment: guide-step;
+  display: grid;
+  grid-template-columns: 24px 1fr;
+  gap: 10px;
+}
+
+.guide-steps li::before {
+  content: counter(guide-step);
+  width: 24px;
+  height: 24px;
+  margin-top: 2px;
+  border-radius: 50%;
+  background: var(--mh-accent);
+  color: var(--mh-on-accent);
+  display: grid;
+  place-items: center;
+  font-size: 12px;
+  font-weight: 650;
+  line-height: 1;
+}
+
+.guide-list li {
+  display: grid;
+  grid-template-columns: 14px 1fr;
+  gap: 6px;
+}
+
+.guide-list li::before {
+  content: "·";
+  font-weight: 700;
+  color: var(--mh-text-muted);
+}
+
+.guide-tip {
+  border-left: 3px solid var(--mh-accent);
+  background: var(--mh-accent-soft);
+  padding: 10px 14px;
+  border-radius: 0 var(--mh-shape-radius-small) var(--mh-shape-radius-small) 0;
+  font-size: 14px;
+}
+
+.guide-tip-label {
+  color: var(--mh-accent-text);
+  margin-right: 8px;
+}
+
+.guide kbd {
+  font-family: var(--mh-font);
+  font-size: 0.86em;
+  border: 1px solid var(--mh-border-strong);
+  border-bottom-width: 2px;
+  border-radius: 5px;
+  padding: 0 6px;
+  background: var(--mh-card);
+  color: var(--mh-text);
+}
+
+.guide-open {
+  justify-self: start;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.guide-footer {
+  display: grid;
+  gap: 4px;
+  padding-top: 20px;
+  border-top: 1px solid var(--mh-border);
+  font-size: 13px;
+}
+
+.guide-problems {
+  border: 1px solid var(--mh-warning);
+  background: var(--mh-warning-soft);
+  border-radius: var(--mh-shape-radius-small);
+  padding: 10px 14px;
+  font-size: 14px;
+  display: grid;
+  gap: 4px;
+}
+
+.guide-problems ul {
+  margin: 0;
+  padding-left: 18px;
+}
+
+/* 그림 크게 보기 */
+.guide-zoom {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  display: grid;
+  place-items: center;
+  padding: 32px;
+  background: var(--mh-scrim);
+  cursor: zoom-out;
+}
+
+.guide-zoom img {
+  max-width: 100%;
+  max-height: 100%;
+  border-radius: var(--mh-shape-radius);
+  box-shadow: var(--mh-shape-shadow-raised);
+}
+
+.guide-zoom-close {
+  position: fixed;
+  top: 14px;
+  right: 18px;
+  background: var(--mh-card);
+  color: var(--mh-text);
+  border: 1px solid var(--mh-border);
+  border-radius: 50%;
+}

@@ -342,6 +342,32 @@ export function createMockApi(): Api {
     async open_maker_page() {
       return true;
     },
+    async guide() {
+      // 화면 보기용 짧은 예시(실제 글은 앱에서 guide/guide.md 를 읽는다)
+      const p = (t: string) => ({ type: "p" as const, spans: [{ t }] });
+      return {
+        title: "미니 프로그램 천국 사용 설명서",
+        intro: [p("개발 화면용 예시 글이에요.")],
+        sections: [
+          {
+            id: "s1", name: "시작하기", subtitle: "찾고, 끌어다 놓기", blocks: [],
+            items: [{
+              title: "자르기 — 구간 고르기", images: [], caption: "그림 설명", tool: "media_trim",
+              blocks: [{ type: "steps" as const, items: [[{ t: "파일을 넣어요." }], [{ t: "[실행]을 눌러요." }]] },
+                { type: "tip" as const, label: "단축키", spans: [{ t: "Space", k: true }, { t: " 재생" }] }],
+            }],
+          },
+        ],
+        footer: [p("만든 사람")],
+        problems: [],
+      };
+    },
+    async guide_image() {
+      return null;
+    },
+    async guide_document() {
+      return null;
+    },
     async speaker_names() {
       return [];
     },
@@ -389,6 +415,15 @@ export function createMockApi(): Api {
     },
     async record_pick_region() {
       return { x: 100, y: 100, w: 1280, h: 720 };
+    },
+    async clipboard_status() {
+      return { image: false, files: false };
+    },
+    async clipboard_inputs() {
+      return [];
+    },
+    async capture_from_clipboard() {
+      return null;
     },
     async record_start() {
       return true;

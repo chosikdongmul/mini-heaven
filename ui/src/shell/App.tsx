@@ -4,11 +4,13 @@ import { resolveMode, applyTheme, titlebarColors } from "../theme/applyTheme";
 import { getApi } from "../bridge";
 import { setState, useStore } from "../store";
 import { Character } from "../characters/Character";
+import { GuideView } from "./GuideView";
 import { Home } from "./Home";
 import { JobTray } from "./JobTray";
 import { SettingsView } from "./SettingsView";
 import { Sidebar } from "./Sidebar";
 import { ToolView } from "./ToolView";
+import { usePasteShortcut } from "./usePaste";
 
 function useTheme() {
   const boot = useStore((s) => s.boot);
@@ -81,6 +83,7 @@ export function App() {
   const route = useStore((s) => s.route);
   const toasts = useStore((s) => s.toasts);
   useTheme();
+  usePasteShortcut(); // Ctrl+V: 클립보드의 그림·파일 넣기
   const dragging = useDragOverlay();
 
   if (!boot) {
@@ -93,7 +96,7 @@ export function App() {
     <div className="app">
       <Sidebar />
       <main id="main" className="main">
-        {route.name === "settings" ? <SettingsView /> : tool ? <ToolView key={tool.id} tool={tool} /> : <Home />}
+        {route.name === "settings" ? <SettingsView /> : route.name === "guide" ? <GuideView /> : tool ? <ToolView key={tool.id} tool={tool} /> : <Home />}
       </main>
       <JobTray />
       <div className="toasts" aria-live="polite">

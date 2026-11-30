@@ -35,6 +35,8 @@ datas = [
     (str(ROOT / "themes"), "themes"),
     (str(ROOT / "assets" / "character"), "assets/character"),
     (str(ROOT / "assets" / "brand"), "assets/brand"),  # 만든 사람 마크
+    (str(ROOT / "guide" / "guide.md"), "guide"),  # 사용 설명서 글(사람이 고침) + 그림
+    (str(ROOT / "guide" / "img"), "guide/img"),
     (str(ROOT / "app" / "tools"), "app/tools"),
     (str(ROOT / "vendor" / "hwp2hwpx"), "vendor/hwp2hwpx"),
     (str(ROOT / "vendor" / "rvc"), "vendor/rvc"),  # 보이스 모델용 ONNX 구조 틀(가중치 없음, 약 1MB)

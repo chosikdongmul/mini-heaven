@@ -6,7 +6,7 @@ import { t } from "./i18n";
 import { playSound } from "./lib/sound";
 import type { Bootstrap, FileInfo, Job, Manifest, Settings } from "./types";
 
-export type Route = { name: "home" } | { name: "tool"; id: string } | { name: "settings" };
+export type Route = { name: "home" } | { name: "tool"; id: string } | { name: "settings" } | { name: "guide" };
 
 export interface Toast {
   id: number;
@@ -175,6 +175,34 @@ export async function passTo(toolId: string, paths: string[]): Promise<void> {
   navigate({ name: "tool", id: toolId });
   resetTool(toolId);
   await addInputs(toolId, paths);
+}
+
+/** 클립보드에서 넣기(Ctrl+V·[클립보드에서 가져오기]): 도구 화면이면 그 도구에, 홈이면 끌어다 놓기처럼 추천.
+ * 화면 캡처는 클립보드 그림을 바로 열어 표시를 그릴 수 있게. 넣을 것이 없으면 false */
+export async function pasteFromClipboard(): Promise<boolean> {
+  const api = await getApi();
+  const route = state.route;
+  if (route.name === "tool" && route.id === "screen_capture") {
+    const shot = await api.capture_from_clipboard();
+    if (!shot) {
+      toast(t("clipboard.empty"));
+      return false;
+    }
+    resetTool("screen_capture");
+    setOption("screen_capture", "shot", shot.path);
+    setOption("screen_capture", "shot_url", shot.url);
+    setOption("screen_capture", "shot_id", shot.id ?? "");
+    return true;
+  }
+  if (route.name === "tool" && !(toolById(route.id)?.inputs.length ?? 0)) return false;
+  if (route.name !== "tool" && route.name !== "home") return false;
+  const paths = await api.clipboard_inputs();
+  if (!paths.length) {
+    toast(t("clipboard.empty"));
+    return false;
+  }
+  await handleDrop(paths);
+  return true;
 }
 
 async function handleDrop(paths: string[]): Promise<void> {

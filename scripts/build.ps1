@@ -30,6 +30,9 @@ $dist = Join-Path $root "build\dist"
 & $py -m PyInstaller (Join-Path $root "packaging\mini-heaven.spec") --noconfirm --distpath $dist --workpath (Join-Path $root "build\work") --log-level WARN
 if ($LASTEXITCODE -ne 0) { throw "PyInstaller 실패" }
 $app = Join-Path $dist "MiniHeaven"
+# 사용 설명서 문서: guide\guide.md(글을 고치는 곳) + 그림 → 한 파일짜리 HTML(시작 메뉴 바로 가기, 설치 파일 옆에도)
+& $py (Join-Path $root "scripts\make_guide_doc.py") (Join-Path $app "사용 설명서.html")
+if ($LASTEXITCODE -ne 0) { throw "사용 설명서 문서 만들기 실패" }
 
 # 4. 동봉 엔진: FFmpeg(ffmpeg·ffprobe + DLL), yt-dlp, Deno, 7-Zip, Ghostscript. 문서 엔진은 처음 쓸 때 받는다.
 $engines = Join-Path $root "engines"
@@ -57,4 +60,5 @@ if ($LASTEXITCODE -ne 0) { throw "Inno Setup 실패" }
 
 # 6. 함께 보낼 안내
 Copy-Item (Join-Path $root "packaging\설치 안내.txt") (Join-Path $root "dist\설치 안내.txt") -Force
+Copy-Item (Join-Path $app "사용 설명서.html") (Join-Path $root "dist\사용 설명서.html") -Force
 Get-ChildItem (Join-Path $root "dist") | Format-Table Name, @{n = "MB"; e = { [math]::Round($_.Length / 1MB, 1) } }

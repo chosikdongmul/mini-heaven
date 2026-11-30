@@ -5,12 +5,13 @@ import { Character } from "../characters/Character";
 import { t, tDynamic } from "../i18n";
 import { updateEnginesWithToast } from "../lib/engineUpdate";
 import {
-  addInputs, defaultOptions, passTo, removeInput, resetTool, runTool, setOption, toggleFavorite, useStore,
+  addInputs, defaultOptions, passTo, removeInput, resetTool, runTool, setOption, toggleFavorite, useStore, pasteFromClipboard,
 } from "../store";
 import { toolOptionScreens, toolPrepareScreens, toolResultScreens } from "../tools";
 import { EngineGate } from "./EngineGate";
 import type { FileInfo, Job, Manifest } from "../types";
 import { Icon } from "./Icon";
+import { useClipboardStatus } from "./usePaste";
 import { JobRow, isActive } from "./JobRow";
 import { FileList } from "./FileList";
 import { OptionsForm } from "./OptionsForm";
@@ -49,6 +50,22 @@ export function ToolView({ tool }: { tool: Manifest }) {
     const api = await getApi();
     await addInputs(tool.id, await api.pick_files(tool.id));
   };
+  // 클립보드에 넣을 것이 있으면 [클립보드에서 가져오기](Ctrl+V 와 같음): 복사한 파일은 어느 도구든, 그림은 그림을 받는 도구만
+  const clip = useClipboardStatus();
+  const takesImages = tool.inputs.some((p) => p === "*/*" || p.startsWith("image/") || p === ".png");
+  const canPaste = clip.files || (clip.image && takesImages);
+  const pasteButton = (className: string) =>
+    canPaste ? (
+      <button
+        className={className}
+        onClick={() => void pasteFromClipboard()}
+        disabled={running}
+        title={t("clipboard.pasteKey")}
+        data-testid="paste-clipboard"
+      >
+        {t("clipboard.paste")}
+      </button>
+    ) : null;
 
   return (
     <div className="page tool-view" data-testid={`tool-${tool.id}`}>
@@ -87,9 +104,12 @@ export function ToolView({ tool }: { tool: Manifest }) {
               <Character name="idle" size={96} />
               <p className="dropzone-title">{t("tool.dropHere")}</p>
               {tool.multi && <p className="muted">{t("tool.dropHereSub")}</p>}
-              <button className="btn" onClick={() => void pick()} disabled={running}>
-                {t("tool.pick")}
-              </button>
+              <div className="row dropzone-buttons">
+                <button className="btn" onClick={() => void pick()} disabled={running}>
+                  {t("tool.pick")}
+                </button>
+                {pasteButton("btn")}
+              </div>
             </div>
           ) : (
             <>
@@ -101,6 +121,7 @@ export function ToolView({ tool }: { tool: Manifest }) {
                     {t("tool.addMore")}
                   </button>
                 )}
+                {tool.multi && pasteButton("btn ghost")}
                 <button className="btn ghost" onClick={() => removeInput(tool.id)} disabled={running}>
                   {t("tool.clearInputs")}
                 </button>

@@ -119,6 +119,15 @@ export function Sidebar() {
       </div>
 
       <button
+        className={`nav-item nav-guide ${route.name === "guide" ? "active" : ""}`}
+        onClick={() => navigate({ name: "guide" })}
+        data-testid="nav-guide"
+      >
+        <Icon name="book" />
+        <span>{t("nav.guide")}</span>
+      </button>
+
+      <button
         className={`nav-item nav-settings ${route.name === "settings" ? "active" : ""}`}
         onClick={() => navigate({ name: "settings" })}
         data-testid="nav-settings"

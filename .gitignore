@@ -9,6 +9,8 @@ ui/dist/
 build/
 dist/
 .mh-test-home/
+# 설명서 문서(guide/guide.md 에서 만듦: scripts/make_guide_doc.py)
+/guide/*.html
 
 # 사용자의 보이스 모델(저장소에 넣지 않음)
 /winter.zip

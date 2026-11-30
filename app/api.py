@@ -93,6 +93,9 @@ class Api:
         if source is None:
             downloads = paths.downloads_dir()
             return downloads if files.is_writable_dir(downloads) else paths.fallback_output_dir()
+        if source.parent.resolve() == clipboard.folder().resolve():  # 클립보드 그림은 앱 데이터 폴더에 있으니 결과는 '사진\미니프로그램천국'
+            target = paths.pictures_dir() / paths.APP_NAME
+            return target if files.is_writable_dir(target) else paths.fallback_output_dir()
         if files.is_writable_dir(source.parent):
             return source.parent
         return paths.fallback_output_dir()
@@ -102,6 +105,27 @@ class Api:
         import webbrowser
 
         return webbrowser.open(paths.MAKER_URL)
+
+    # --- 사용 설명서 (guide/guide.md, 열 때마다 새로 읽음) ---
+    def guide(self) -> dict | None:
+        from .core import guide
+
+        return guide.load(self._registry.manifests())
+
+    def guide_image(self, name: str) -> str | None:
+        from .core import guide
+
+        return guide.image(str(name))
+
+    def guide_document(self) -> str | None:
+        """같은 글을 그림까지 담은 HTML 문서로 만들어 기본 브라우저로 연다(남에게 보내도 되는 한 파일)."""
+        from .core import guide
+
+        target = guide.write_html(paths.data_dir() / guide.DOC_NAME, self._registry.manifests())
+        if target is None:
+            return None
+        os.startfile(target)  # noqa: S606 — 앱이 방금 만든 설명서 문서
+        return str(target)
 
     # --- 처음 한 번 ---
     def bootstrap(self) -> dict[str, Any]:
@@ -893,6 +917,35 @@ class Api:
             return {"error": "engine_missing", "engine": exc.engine_id, "update_retry": False}
         except (OSError, ValueError, subprocess.TimeoutExpired) as exc:
             return {"error": "dl_network", "detail": str(exc), "update_retry": False}
+
+    def clipboard_status(self) -> dict:
+        """클립보드에 그림·파일이 있는지([클립보드에서 가져오기] 단추를 보일지)"""
+        return clipboard.status()
+
+    def clipboard_inputs(self) -> list[str]:
+        """Ctrl+V·[클립보드에서 가져오기]: 복사한 파일들, 또는 그림을 PNG 로 저장한 경로"""
+        return clipboard.inputs()
+
+    def capture_from_clipboard(self) -> dict[str, Any] | None:
+        """화면 캡처: 클립보드 그림(또는 복사한 그림 파일)을 바로 열어 표시를 그린다(지난 캡처에도 남음)"""
+        from PIL import Image
+
+        got = clipboard.grab()
+        img = None
+        if isinstance(got, Image.Image):
+            img = got
+        elif isinstance(got, list):
+            for p in got:
+                try:
+                    img, _ = images.open_image(p)
+                    break
+                except Exception:
+                    continue
+        if img is None:
+            return None
+        if img.mode not in ("RGB", "RGBA"):
+            img = img.convert("RGBA" if "A" in img.getbands() else "RGB")
+        return self._capture_result(img)
 
     def clipboard_url(self) -> str | None:
         """복사해 둔 글에 링크가 있으면 그 링크."""
