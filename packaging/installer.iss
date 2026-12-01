@@ -73,17 +73,11 @@ korean.ClickFinish=[마침]을 누르면 이 창이 닫혀요.
 
 [Tasks]
 Name: "desktopicon"; Description: "바탕화면에 바로 가기 만들기"; GroupDescription: "바로 가기:"
-Name: "contextmenu"; Description: "탐색기 오른쪽 클릭 메뉴에 '미니프로그램천국으로 열기' 넣기"; GroupDescription: "추가 기능:"
 
 [Registry]
-; 현재 사용자에게만(관리자 권한 불필요). 지우면 함께 지워진다. 윈도우 11에서는 '더 많은 옵션 표시' 안에 보인다.
-Root: HKCU; Subkey: "Software\Classes\*\shell\MiniHeaven"; ValueType: string; ValueName: ""; ValueData: "미니프로그램천국으로 열기"; Flags: uninsdeletekey; Tasks: contextmenu
-Root: HKCU; Subkey: "Software\Classes\*\shell\MiniHeaven"; ValueType: string; ValueName: "Icon"; ValueData: """{app}\MiniHeaven.exe"",0"; Tasks: contextmenu
-Root: HKCU; Subkey: "Software\Classes\*\shell\MiniHeaven"; ValueType: string; ValueName: "MultiSelectModel"; ValueData: "Player"; Tasks: contextmenu
-Root: HKCU; Subkey: "Software\Classes\*\shell\MiniHeaven\command"; ValueType: string; ValueName: ""; ValueData: """{app}\MiniHeaven.exe"" --open ""%1"""; Tasks: contextmenu
-Root: HKCU; Subkey: "Software\Classes\Directory\shell\MiniHeaven"; ValueType: string; ValueName: ""; ValueData: "미니프로그램천국으로 열기"; Flags: uninsdeletekey; Tasks: contextmenu
-Root: HKCU; Subkey: "Software\Classes\Directory\shell\MiniHeaven"; ValueType: string; ValueName: "Icon"; ValueData: """{app}\MiniHeaven.exe"",0"; Tasks: contextmenu
-Root: HKCU; Subkey: "Software\Classes\Directory\shell\MiniHeaven\command"; ValueType: string; ValueName: ""; ValueData: """{app}\MiniHeaven.exe"" --open ""%1"""; Tasks: contextmenu
+; 예전 판이 넣던 탐색기 오른쪽 클릭 메뉴('미니프로그램천국으로 열기')를 치운다. 새 윈도우 11 메뉴에선 보이지 않아 뺐다.
+Root: HKCU; Subkey: "Software\Classes\*\shell\MiniHeaven"; ValueType: none; Flags: deletekey uninsdeletekey
+Root: HKCU; Subkey: "Software\Classes\Directory\shell\MiniHeaven"; ValueType: none; Flags: deletekey uninsdeletekey
 
 [InstallDelete]
 ; 새 버전으로 덮어 설치할 때 옛 프로그램 파일을 먼저 지운다(없어진 도구가 남아 메뉴에 다시 나오지 않게).
