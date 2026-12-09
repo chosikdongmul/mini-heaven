@@ -1,6 +1,8 @@
 """사용 설명서(guide/guide.md) 그림 다시 찍기: 샘플 파일을 넣어 도구마다 화면을 만들고 앱 창만 찍는다(바탕화면은 찍지 않음).
 
-    .venv\\Scripts\\python scripts\\make_guide_shots.py [출력 폴더]
+    .venv\\Scripts\\python scripts\\make_guide_shots.py [출력 폴더] [장면 ...]
+
+장면을 주면 그 장면만 찍는다(예: s05_trim s06_edit). 그림 폴더 그대로 쓰려면 출력 폴더에 guide\\img 를 적는다.
 
 출력 폴더를 주지 않으면 guide\\img 에 덮어쓴다(폭 1200 WebP, 파일 이름은 guide.md 의 '그림:' 이름과 같음).
 설정·결과는 임시 폴더에(사용자 설정을 건드리지 않음). 영상·음원 다운로드 화면은 인터넷이 필요하다.
@@ -130,6 +132,12 @@ def set_value(sel, value, kind="input"):
       e.dispatchEvent(new Event('{ev}', {{ bubbles: true }})); return true; }})()"""), sel
 
 
+def set_clock(sel, value):
+    """시간 칸(ClockInput)은 칸을 벗어날 때 확정된다."""
+    set_value(sel, value)
+    js(f"(() => {{ const e = document.querySelector({json.dumps(sel)}); e.focus(); e.blur(); }})()")
+
+
 def home():
     click("[data-testid=nav-home]")
     wait_for(lambda: exists(".home"))
@@ -245,6 +253,11 @@ def s05_trim():
     drop(S["video"])
     wait_for(lambda: exists("[data-testid=trim]"), 20)
     time.sleep(2.5)
+    # 앞뒤를 잘라 빗금(잘릴 곳)과 얇은 구간 선, 재생 위치 화살표가 보이게
+    set_clock("[data-testid=seg-0-start]", "0:02.0")
+    set_clock("[data-testid=seg-0-end]", "0:09.0")
+    set_clock("[data-testid=trim-now]", "0:04.5")
+    time.sleep(1.2)
     scroll("[data-testid=trim]")
     time.sleep(0.6)
     shot("05-영상-자르기")
@@ -445,7 +458,10 @@ def drive():
         h = hwnd()
         user32.MoveWindow(h, 60, 40, 1300, 860, True)
         time.sleep(1.0)
+        only = set(sys.argv[2:])
         for fn in SCENES:
+            if only and fn.__name__ not in only:
+                continue
             try:
                 fn()
             except Exception:

@@ -2746,6 +2746,15 @@ input.clock-input {
   box-shadow: 0 0 0 2px var(--mh-accent-soft);
 }
 
+.sign-saved-actions {
+  display: flex;
+  gap: 10px;
+}
+
+.sign-exported {
+  margin: 0;
+}
+
 .sign-saved-pick img {
   max-width: 100%;
   max-height: 100%;

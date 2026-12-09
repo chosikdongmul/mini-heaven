@@ -68,6 +68,19 @@ def save(data_url: str) -> dict:
     return {"id": sid}
 
 
+def export(data_url: str, dest: str | Path) -> dict:
+    """서명·도장을 배경 없는 PNG 파일로 내보낸다(한글·워드에 그림으로 넣을 수 있게)."""
+    try:
+        data = _png_from_data_url(data_url)
+    except ValueError:
+        return {"error": "bad_image"}
+    out = Path(dest)
+    if out.suffix.lower() != ".png":
+        out = out.with_name(out.name + ".png")
+    out.write_bytes(data)
+    return {"path": str(out)}
+
+
 def delete(sid: str) -> bool:
     if not re.fullmatch(r"[\w-]{1,64}", sid or ""):
         return False

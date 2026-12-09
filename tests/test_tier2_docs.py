@@ -185,6 +185,27 @@ def test_signature_library_save_list_delete(api):
     assert api.signature_delete(r["id"]) is True and api.signatures() == []
 
 
+def test_signature_export_png(api, tmp_path):
+    """서명을 배경 없는 PNG로 내보내기(한글·워드에 그림으로 넣을 때)."""
+    picked = []
+
+    class FakeWindow:
+        def create_file_dialog(self, kind, **kw):
+            picked.append(kw)
+            return str(tmp_path / "내 서명")  # 확장자 없이 적어도 .png 로
+
+    api._window = FakeWindow()
+    r = api.signature_export(signature_png())
+    assert r == {"path": str(tmp_path / "내 서명.png")}
+    assert picked[0]["save_filename"] == "서명.png"
+    out = Image.open(tmp_path / "내 서명.png")
+    assert out.format == "PNG" and out.mode == "RGBA" and out.getpixel((2, 2))[3] == 0  # 바탕은 투명
+    assert api.signature_export("javascript:alert(1)") == {"error": "bad_image"}
+
+    api._window = type("W", (), {"create_file_dialog": lambda self, kind, **kw: None})()
+    assert api.signature_export(signature_png()) == {"error": "canceled"}
+
+
 def test_name_seal_shapes():
     from app.core import signatures
 

@@ -454,6 +454,7 @@ export interface Api {
   pick_stamp(removeWhite: boolean): Promise<string | null>;
   signatures(): Promise<{ id: string; image: string }[]>;
   signature_save(image: string): Promise<{ id?: string; error?: string }>;
+  signature_export(image: string): Promise<{ path?: string; error?: string }>;
   signature_delete(id: string): Promise<boolean>;
   make_seal(text: string, shape: string): Promise<{ image?: string; error?: string }>;
   models_status(): Promise<ModelInfo[]>;

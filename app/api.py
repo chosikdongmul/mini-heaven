@@ -370,6 +370,24 @@ class Api:
 
         return signatures.save(image)
 
+    def signature_export(self, image: str) -> dict:
+        """서명·도장을 배경 없는 PNG로 저장할 곳을 묻고 저장한다. {"path"} 또는 {"error": canceled|bad_image|save_failed}"""
+        from .core import signatures
+
+        if self._window is None:
+            return {"error": "canceled"}
+        import webview
+
+        chosen = self._window.create_file_dialog(
+            webview.FileDialog.SAVE, save_filename="서명.png", file_types=("PNG 그림 (*.png)",))
+        if not chosen:
+            return {"error": "canceled"}
+        dest = chosen if isinstance(chosen, str) else chosen[0]
+        try:
+            return signatures.export(image, dest)
+        except OSError:
+            return {"error": "save_failed"}
+
     def signature_delete(self, sid: str) -> bool:
         from .core import signatures
 

@@ -1,4 +1,5 @@
 // 서명·도장 1단계: 직접 그리기 / 그림 불러오기 / 이름 도장 만들기 → 저장해 두고 골라 쓴다(다음에도 그대로 남음).
+// 배경 없는 PNG로도 내보낼 수 있다(한글·워드 문서에 그림으로 넣을 때).
 import { useEffect, useRef, useState } from "react";
 import { getApi } from "../../bridge";
 import { t } from "../../i18n";
@@ -121,7 +122,12 @@ function SignaturePad({
   );
 }
 
-export function SignatureMaker({ tool, values, onChange, disabled }: ToolOptionsProps) {
+export function SignatureMaker({
+  tool,
+  values,
+  onChange,
+  disabled,
+}: ToolOptionsProps) {
   // 펜 색은 종이에 쓰는 색이라 테마와 상관없음(설정 파일의 pen 선택지)
   const pens = tool.options.find((o) => o.id === "pen")?.choices ?? [];
   const [saved, setSaved] = useState<{ id: string; image: string }[]>([]);
@@ -131,6 +137,19 @@ export function SignatureMaker({ tool, values, onChange, disabled }: ToolOptions
   const [sealText, setSealText] = useState("");
   const [sealShape, setSealShape] = useState("circle");
   const chosen = String(values.image ?? "");
+  const [exported, setExported] = useState<string | null>(null);
+  const [exportError, setExportError] = useState(false);
+
+  const exportPng = async (image: string) => {
+    const r = await (await getApi()).signature_export(image);
+    if (r.path) {
+      setExported(r.path);
+      setExportError(false);
+    } else if (r.error && r.error !== "canceled") {
+      setExported(null);
+      setExportError(true);
+    }
+  };
 
   const reload = async () => setSaved(await (await getApi()).signatures());
   useEffect(() => {
@@ -193,24 +212,34 @@ export function SignatureMaker({ tool, values, onChange, disabled }: ToolOptions
                 >
                   <img src={s.image} alt={t("sign.saved")} />
                 </button>
-                <button
-                  className="link-btn sign-saved-del"
-                  onClick={async () => {
-                    await (await getApi()).signature_delete(s.id);
-                    if (s.image === chosen) onChange("image", "");
-                    await reload();
-                  }}
-                  disabled={disabled}
-                  aria-label={t("sign.delete")}
-                >
-                  {t("sign.delete")}
-                </button>
+                <div className="sign-saved-actions">
+                  <button
+                    className="link-btn sign-saved-export"
+                    onClick={() => void exportPng(s.image)}
+                    disabled={disabled}
+                    title={t("sign.exportPngHint")}
+                    data-testid="sign-export"
+                  >
+                    {t("sign.exportPng")}
+                  </button>
+                  <button
+                    className="link-btn sign-saved-del"
+                    onClick={async () => {
+                      await (await getApi()).signature_delete(s.id);
+                      if (s.image === chosen) onChange("image", "");
+                      await reload();
+                    }}
+                    disabled={disabled}
+                    aria-label={t("sign.delete")}
+                  >
+                    {t("sign.delete")}
+                  </button>
+                </div>
               </div>
             ))}
           </div>
         </div>
       )}
-
       <div className="segmented sign-tabs" role="tablist">
         {(["draw", "image", "seal"] as Tab[]).map((k) => (
           <button
@@ -325,7 +354,33 @@ export function SignatureMaker({ tool, values, onChange, disabled }: ToolOptions
           >
             {t("sign.keep")}
           </button>
+          <button
+            className="btn ghost"
+            onClick={() => void exportPng(draft)}
+            disabled={disabled}
+            title={t("sign.exportPngHint")}
+            data-testid="sign-draft-export"
+          >
+            <Icon name="download" size={16} />
+            {t("sign.exportPng")}
+          </button>
         </div>
+      )}
+      {exported && (
+        <p className="sign-exported small-hint" data-testid="sign-exported">
+          {t("sign.exported", {
+            name: exported.split(/[\\/]/).pop() ?? exported,
+          })}{" "}
+          <button
+            className="link-btn"
+            onClick={async () => void (await getApi()).open_folder(exported)}
+          >
+            {t("tool.openFolder")}
+          </button>
+        </p>
+      )}
+      {exportError && (
+        <p className="error-text small-hint">{t("sign.exportFailed")}</p>
       )}
       {!chosen && !draft && (
         <p className="muted small-hint">{t("sign.needSignature")}</p>

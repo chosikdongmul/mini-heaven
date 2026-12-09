@@ -259,6 +259,9 @@ export function createMockApi(): Api {
     async signature_save() {
       return { id: "mock" };
     },
+    async signature_export() {
+      return { path: "C:\\Users\\나\\Desktop\\서명.png" };
+    },
     async signature_delete() {
       return true;
     },
