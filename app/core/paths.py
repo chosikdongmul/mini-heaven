@@ -8,7 +8,7 @@ from pathlib import Path
 
 APP_NAME = "미니프로그램천국"
 APP_ID = "MiniHeaven"
-VERSION = "0.7.3"
+VERSION = "0.7.4"
 MAKER = "chosikdongmul"                      # 만든 사람(Darkroom 과 같은 이름·마크)
 MAKER_URL = "https://github.com/chosikdongmul"
 

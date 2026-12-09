@@ -1806,13 +1806,30 @@ input[type="number"] {
 
 .timeline {
   position: relative;
-  height: 72px;
+  height: 92px;
   border-radius: var(--mh-shape-radius-small);
   background: var(--mh-bg);
   border: 1px solid var(--mh-border);
   overflow: hidden;
   cursor: pointer;
   touch-action: none;
+}
+
+/* 양 끝의 선과 손잡이가 잘리지 않게 안쪽으로 조금 들인 시간 축. 위 20px 띠는 재생 위치 화살표 자리 */
+.timeline-track {
+  position: absolute;
+  inset: 20px 10px 0;
+}
+
+.timeline::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 20px;
+  border-bottom: 1px solid var(--mh-border);
+  background: var(--mh-card);
 }
 
 .timeline-thumbs {
@@ -1842,60 +1859,116 @@ input[type="number"] {
   font-size: 13px;
 }
 
+/* 잘려 나갈 곳: 어둡게 덮고 빗금 */
+.cut-zone {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  pointer-events: none;
+  background:
+    repeating-linear-gradient(135deg, color-mix(in srgb, var(--mh-text-muted) 30%, transparent) 0 2px, transparent 2px 8px),
+    color-mix(in srgb, var(--mh-bg) 72%, transparent);
+}
+
+/* 남길 구간: 옅은 색만. 시작·끝은 정확히 그 시각에 얇은 선 */
 .segment {
   position: absolute;
   top: 0;
   bottom: 0;
-  background: color-mix(in srgb, var(--mh-accent) 22%, transparent);
-  border: 2px solid var(--mh-accent);
-  border-radius: 6px;
-  opacity: 0.75;
+  background: color-mix(in srgb, var(--mh-accent) 10%, transparent);
 }
 
 .segment.active {
-  opacity: 1;
+  background: color-mix(in srgb, var(--mh-accent) 16%, transparent);
 }
 
 .handle {
   position: absolute;
-  top: -2px;
-  bottom: -2px;
-  width: 14px;
-  background: var(--mh-accent);
+  top: 0;
+  bottom: 0;
+  width: 16px;
+  margin-left: -8px;
   cursor: ew-resize;
   touch-action: none;
+  z-index: 1;
 }
 
+.handle.start {
+  left: 0;
+}
+
+.handle.end {
+  left: 100%;
+}
+
+.handle::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 50%;
+  width: 2px;
+  transform: translateX(-50%);
+  background: var(--mh-accent);
+}
+
+/* 잡기 쉬운 작은 손잡이: 선 한가운데 */
 .handle::after {
   content: "";
   position: absolute;
   top: 50%;
   left: 50%;
-  width: 2px;
-  height: 18px;
+  width: 6px;
+  height: 22px;
   transform: translate(-50%, -50%);
-  background: var(--mh-on-accent);
-  border-radius: 1px;
+  background: var(--mh-accent);
+  border-radius: 3px;
 }
 
-.handle.start {
-  left: -2px;
-  border-radius: 6px 0 0 6px;
+.segment:not(.active) .handle::before,
+.segment:not(.active) .handle::after {
+  opacity: 0.6;
 }
 
-.handle.end {
-  right: -2px;
-  border-radius: 0 6px 6px 0;
-}
-
+/* 재생 위치: 선 + 위 띠에 잡기 쉬운 화살표 */
 .playhead {
   position: absolute;
-  top: 0;
+  top: -20px;
   bottom: 0;
   width: 2px;
   margin-left: -1px;
   background: var(--mh-text);
   pointer-events: none;
+  z-index: 2;
+}
+
+.playhead-grip {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  width: 24px;
+  height: 22px;
+  transform: translateX(-50%);
+  pointer-events: auto;
+  cursor: ew-resize;
+}
+
+.playhead-grip::before {
+  content: "";
+  position: absolute;
+  top: 2px;
+  left: 50%;
+  width: 16px;
+  height: 18px;
+  transform: translateX(-50%);
+  background: var(--mh-text);
+  clip-path: polygon(0 0, 100% 0, 100% 55%, 50% 100%, 0 55%);
+}
+
+.trim .clock {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
 }
 
 .segment-list {

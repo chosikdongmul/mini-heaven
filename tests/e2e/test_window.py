@@ -505,6 +505,13 @@ def test_stage1_media_screens(tmp_path):
             js(f"{SET_INPUT_JS}('[data-testid=seg-0-end]', '3.5')")
             wait_for(lambda: js("document.querySelector('[data-testid=seg-0-end]').value") == "0:03.5")
             report["segment_style"] = js("document.querySelector('[data-testid=segment-0]').style.cssText")
+            report["cut_zones"] = js("document.querySelectorAll('.cut-zone').length")
+            # 재생: 앞쪽 잘릴 곳에서 눌러도 1.5초로 건너뛰고, 3.5초에서 멈춘다
+            js(f"{SET_INPUT_JS}('[data-testid=trim-now]', '0:00.3')")
+            js("document.querySelector('[data-testid=player]').muted = true")
+            click("[data-testid=trim-play]")
+            report["preview_jump"] = wait_for(lambda: js("(() => { const v = document.querySelector('[data-testid=player]'); return !v.paused && v.currentTime >= 1.5 ? v.currentTime : 0; })()"), 10)
+            report["preview_stop"] = wait_for(lambda: js("(() => { const v = document.querySelector('[data-testid=player]'); return v.paused && v.currentTime > 3 ? v.currentTime : 0; })()"), 10)
             for mode in ("light", "dark"):
                 api.set_settings({"theme": mode})
                 wait_for(lambda: js("document.documentElement.dataset.mode") == mode)
@@ -547,6 +554,9 @@ def test_stage1_media_screens(tmp_path):
     assert abs(report["preview_.mov"] - 4) < 0.2
     assert abs(report["preview_.mp3"] - 5) < 0.3
     assert "left: 25%" in report["segment_style"]
+    assert report["cut_zones"] == 2  # 구간 앞뒤가 잘려 나갈 곳
+    assert report["preview_jump"] < 2.5
+    assert abs(report["preview_stop"] - 3.5) < 0.2
     assert report["preview_played"] > 0.3
     [trimmed] = [Path(p) for p in report["trim_outputs"]]
     assert trimmed.name == "가족 여행 🎉_자르기.mp4"

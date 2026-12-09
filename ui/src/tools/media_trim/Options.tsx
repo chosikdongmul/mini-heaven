@@ -1,5 +1,6 @@
 // 자르기 화면: 위에 미리보기 플레이어, 아래에 타임라인(영상은 썸네일 띠, 음원은 파형).
 // 구간 손잡이를 끌거나 시간을 직접 입력한다. 단축키: Space 재생, I 시작점, O 끝점, ←→ 1초 이동.
+// 타임라인을 누르거나 위 화살표를 끌면 재생 위치가 옮겨진다. 재생은 남길 구간만 이어서(잘릴 곳은 건너뜀).
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { t } from "../../i18n";
 import { formatClock, parseClock } from "../../lib/format";
@@ -49,6 +50,11 @@ export function TrimOptions({ tool, inputs, values, onChange, disabled }: ToolOp
   const timeline = useRef<HTMLDivElement>(null);
   const stopAt = useRef<number | null>(null);
   const drag = useRef<{ i: number; edge: "start" | "end" } | null>(null);
+  const scrubbing = useRef(false);
+  // 재생 중에는 잘려 나갈 곳을 건너뛴다(구간 하나만 재생할 때는 끈다)
+  const previewRef = useRef(false);
+  const segsRef = useRef<Segment[]>([]);
+  segsRef.current = segments;
 
   const setSegments = useCallback((list: Segment[]) => onChange("segments", list.map(([s, e]) => [round(s), round(e)])), [onChange]);
 
@@ -72,6 +78,18 @@ export function TrimOptions({ tool, inputs, values, onChange, disabled }: ToolOp
     const tick = () => {
       const el = player.current;
       if (el) {
+        if (previewRef.current && !el.seeking) {
+          const now = el.currentTime;
+          const list = segsRef.current;
+          if (!list.some(([s, e]) => now >= s - 0.02 && now < e)) {
+            const next = list.find(([s]) => s > now);
+            if (next) el.currentTime = next[0];
+            else {
+              el.pause();
+              previewRef.current = false;
+            }
+          }
+        }
         setTime(el.currentTime);
         if (stopAt.current !== null && el.currentTime >= stopAt.current) {
           el.pause();
@@ -93,18 +111,32 @@ export function TrimOptions({ tool, inputs, values, onChange, disabled }: ToolOp
     [duration, unplayable],
   );
 
+  // 재생: 지금 위치부터 남길 구간만 이어서. 잘릴 곳에 있으면 다음 구간으로, 끝까지 왔으면 처음 구간부터
   const togglePlay = useCallback(() => {
     const el = player.current;
     if (!el || unplayable) return;
+    if (!el.paused) {
+      el.pause();
+      return;
+    }
     stopAt.current = null;
-    if (el.paused) void el.play();
-    else el.pause();
+    const list = segsRef.current;
+    if (list.length) {
+      const now = el.currentTime;
+      if (!list.some(([s, e]) => now >= s && now < e - 0.05)) {
+        const next = list.find(([s]) => s > now);
+        el.currentTime = next ? next[0] : list[0][0];
+      }
+      previewRef.current = true;
+    }
+    void el.play();
   }, [unplayable]);
 
   const playSegment = (i: number) => {
     const el = player.current;
     if (!el || unplayable) return;
     setActive(i);
+    previewRef.current = false;
     el.currentTime = segments[i][0];
     stopAt.current = segments[i][1];
     void el.play();
@@ -211,6 +243,16 @@ export function TrimOptions({ tool, inputs, values, onChange, disabled }: ToolOp
   const hasOther = otherOptions.some((o) => isVisible(o, values));
   const total = segments.reduce((sum, [s, e]) => sum + e - s, 0);
   const pct = (v: number) => `${duration ? (v / duration) * 100 : 0}%`;
+  // 잘려 나갈 곳(구간 밖)은 어둡게 빗금으로
+  const cuts: Segment[] = [];
+  {
+    let cursor = 0;
+    for (const [s, e] of segments) {
+      if (s > cursor + 0.01) cuts.push([cursor, s]);
+      cursor = e;
+    }
+    if (duration > cursor + 0.01) cuts.push([cursor, duration]);
+  }
 
   if (!file) {
     return (
@@ -267,7 +309,8 @@ export function TrimOptions({ tool, inputs, values, onChange, disabled }: ToolOp
           {playing ? t("trim.pause") : t("trim.play")}
         </button>
         <span className="clock" data-testid="trim-clock">
-          {formatClock(time)} <span className="muted">/ {formatClock(duration)}</span>
+          <ClockInput value={time} label={t("trim.nowLabel")} disabled={!duration} onCommit={seek} testId="trim-now" />
+          <span className="muted">/ {formatClock(duration)}</span>
         </span>
         <span className="spacer" />
         <button className="btn ghost" onClick={() => setEdgeHere("start")} disabled={disabled || !duration}>
@@ -280,8 +323,20 @@ export function TrimOptions({ tool, inputs, values, onChange, disabled }: ToolOp
 
       <div
         className={`timeline ${media.info?.has_video ? "video" : "audio"}`}
-        ref={timeline}
-        onPointerDown={(e) => duration && seek(timeAt(e.clientX))}
+        onPointerDown={(e) => {
+          if (!duration) return;
+          e.currentTarget.setPointerCapture(e.pointerId);
+          scrubbing.current = true;
+          // 화살표를 잡았으면 그 자리 그대로 두고 끌기만
+          if (!(e.target as HTMLElement).closest(".playhead-grip")) seek(timeAt(e.clientX));
+        }}
+        onPointerMove={(e) => scrubbing.current && seek(timeAt(e.clientX))}
+        onPointerUp={() => {
+          scrubbing.current = false;
+        }}
+        onPointerCancel={() => {
+          scrubbing.current = false;
+        }}
         role="slider"
         aria-label={t("trim.timeline")}
         aria-valuemin={0}
@@ -289,6 +344,7 @@ export function TrimOptions({ tool, inputs, values, onChange, disabled }: ToolOp
         aria-valuenow={Math.round(time * 10) / 10}
         data-testid="timeline"
       >
+        <div className="timeline-track" ref={timeline}>
         {media.thumbs && <img className="timeline-thumbs" src={media.thumbs} alt="" draggable={false} />}
         {!media.info?.has_video && media.peaks.length > 0 && (
           <svg className="waveform" viewBox={`0 0 ${media.peaks.length} 100`} preserveAspectRatio="none" aria-hidden="true">
@@ -296,16 +352,15 @@ export function TrimOptions({ tool, inputs, values, onChange, disabled }: ToolOp
           </svg>
         )}
         {media.loading && <div className="timeline-loading muted">{t("trim.loading")}</div>}
+        {cuts.map(([s, e]) => (
+          <div key={`cut-${s}`} className="cut-zone" style={{ left: pct(s), width: pct(e - s) }} aria-hidden="true" />
+        ))}
         {segments.map(([s, e], i) => (
           <div
             key={i}
             className={`segment ${i === active ? "active" : ""}`}
             style={{ left: pct(s), width: pct(e - s) }}
-            onPointerDown={(ev) => {
-              ev.stopPropagation();
-              setActive(i);
-              seek(timeAt(ev.clientX));
-            }}
+            onPointerDown={() => setActive(i)}
             data-testid={`segment-${i}`}
           >
             {(["start", "end"] as const).map((edge) => (
@@ -333,7 +388,10 @@ export function TrimOptions({ tool, inputs, values, onChange, disabled }: ToolOp
             ))}
           </div>
         ))}
-        <div className="playhead" style={{ left: pct(time) }} />
+        <div className="playhead" style={{ left: pct(time) }} data-testid="playhead">
+          <span className="playhead-grip" title={t("trim.nowLabel")} />
+        </div>
+        </div>
       </div>
       <p className="muted small-hint">{t("trim.shortcuts")}</p>
 
