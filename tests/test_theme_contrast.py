@@ -4,8 +4,6 @@ import importlib.util
 import itertools
 from pathlib import Path
 
-import pytest
-
 from app.core import assets
 from app.core.settings import ACCENT_CHOICES, ACCENTS
 
@@ -49,21 +47,11 @@ def pairs(colors):
         yield "textMuted", bg
     for bg in ("diffAddStrong", "diffDelStrong"):  # 줄 안에서 바뀐 글자(보통 글자만 올라감)
         yield "text", bg
+    yield "textMuted", "warningSoft"  # 엑셀 나란히 비교의 바뀐 행(행 번호는 흐린 글자)
 
 
 def test_accent_list_matches_settings():
     assert set(assets.themes()["accents"]) == set(ACCENTS)
-
-
-@pytest.mark.parametrize("mode,accent", list(itertools.product(["light", "dark"], ACCENTS)))
-def test_contrast(mode, accent):
-    colors = palette(mode, accent)
-    failures = [
-        f"{fg} on {bg}: {contrast(colors[fg], colors[bg]):.2f}"
-        for fg, bg in pairs(colors)
-        if contrast(colors[fg], colors[bg]) < MIN_RATIO
-    ]
-    assert not failures, failures
 
 
 PALETTES = assets.themes()["palettes"]
@@ -103,19 +91,46 @@ def test_every_palette_has_both_modes_and_all_accents():
             assert set(p[mode]["accents"]) == set(ACCENT_CHOICES), p["id"]
 
 
-@pytest.mark.parametrize(
-    "pid,mode,accent",
-    [(p["id"], m, a) for p in PALETTES for m in ("light", "dark") for a in ACCENT_CHOICES],
-)
-def test_palette_contrast(pid, mode, accent):
-    p = next(x for x in PALETTES if x["id"] == pid)
-    colors = {**p[mode]["color"], **p[mode]["accents"][accent]}
+def combinations():
+    """(이름, 색) — 기본 파일(light/dark/accents.json) × 강조색, 그리고 색 테마 전부 × 밝기 × 강조색 전부."""
+    for mode in ("light", "dark"):
+        for accent in ACCENTS:
+            yield f"기본 파일/{mode}/{accent}", palette(mode, accent)
+    for p in PALETTES:
+        for mode in ("light", "dark"):
+            for accent in ACCENT_CHOICES:
+                yield f"{p['id']}/{mode}/{accent}", {**p[mode]["color"], **p[mode]["accents"][accent]}
+
+
+def weakest(colors) -> tuple[float, str, str]:
+    """이 조합에서 대비가 가장 낮은 (대비, 글자, 배경)."""
+    return min((contrast(colors[fg], colors[bg]), fg, bg) for fg, bg in pairs(colors))
+
+
+def hardest_combos() -> dict[str, tuple[str, str]]:
+    """밝기마다 대비 여유가 가장 적은 (색 테마, 강조색). 실제 창 시험은 기본 테마와 이것만 본다."""
+    picks: dict[str, tuple[float, str, str]] = {}
+    for name, colors in combinations():
+        pid, mode, accent = name.split("/")
+        if pid == "기본 파일":
+            continue
+        ratio = weakest(colors)[0]
+        if mode not in picks or ratio < picks[mode][0]:
+            picks[mode] = (ratio, pid, accent)
+    return {mode: (pid, accent) for mode, (_, pid, accent) in picks.items()}
+
+
+def test_every_combination_has_enough_contrast():
+    """모든 조합 × 모든 글자·배경 짝을 한 번에 재고, 모자란 것을 모두 모아 보여 준다."""
+    combos = list(combinations())
+    assert len(combos) == 2 * len(ACCENTS) + len(PALETTES) * 2 * len(ACCENT_CHOICES)
     failures = [
-        f"{fg} on {bg}: {contrast(colors[fg], colors[bg]):.2f}"
+        f"{name}: {fg} on {bg} {contrast(colors[fg], colors[bg]):.2f}"
+        for name, colors in combos
         for fg, bg in pairs(colors)
         if contrast(colors[fg], colors[bg]) < MIN_RATIO
     ]
-    assert not failures, failures
+    assert not failures, "\n".join(failures)
 
 
 def test_font_packs_are_bundled_with_licenses():

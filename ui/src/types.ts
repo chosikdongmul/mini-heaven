@@ -290,12 +290,28 @@ export interface DiffCellChange {
   b?: string;
 }
 
+/** 나란히 보는 엑셀 비교의 한 줄. same 은 c(두 쪽 같음), change 는 ca·cb 와 바뀐 칸 번호 d(0부터). */
+export interface DiffGridRow {
+  t: "same" | "change" | "add" | "del" | "skip" | "more";
+  a?: number;
+  b?: number;
+  c?: string[];
+  ca?: string[];
+  cb?: string[];
+  d?: number[];
+  count?: number;
+}
+
 export interface DiffSheet {
   name: string;
   status: "same" | "changed" | "added" | "removed";
   changes: DiffCellChange[];
   more: number;
   count?: number;
+  cols?: number;
+  cols_cut?: boolean;
+  folded?: boolean;
+  grid?: DiffGridRow[];
 }
 
 export interface DiffResult {

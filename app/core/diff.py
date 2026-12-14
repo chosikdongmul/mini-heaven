@@ -4,6 +4,8 @@
   바뀐 줄은 줄 안에서 바뀐 글자까지 표시한다. 같은 줄이 길게 이어지면 접는다(앞뒤 3줄만 남김).
 - 엑셀: 시트 이름으로 짝을 짓고, 행을 맞춰 본 뒤(중간에 행을 넣거나 빼도 아래가 전부 '바뀜'이 되지 않게) 칸을 비교한다.
   계산식이 아니라 보이는 값(마지막으로 저장된 계산 결과)으로 비교한다.
+  화면에 두 시트를 나란히 보여 주도록, 시트마다 짝지은 행 목록(grid)도 만든다: 같음·바뀜(바뀐 칸 번호)·추가·삭제.
+  시트가 아주 크면 같은 행은 바뀐 곳 앞뒤만 남기고 접는다.
 """
 
 from __future__ import annotations
@@ -233,15 +235,24 @@ def _addr(row: int, col: int) -> str:
 
 
 ROW_SIMILAR = 0.5  # 칸이 이만큼 같아야 '같은 행이 고쳐진 것'으로 본다
+TEXT_SIMILAR = 0.7  # 칸이 같지 않아도 글자가 이만큼 비슷하면 같은 행으로 본다(예: '1월 기준' → '2월 기준')
 ALIGN_LIMIT = 400  # 이보다 큰 덩어리는 순서대로 짝짓는다(계산이 너무 오래 걸리지 않게)
+FUZZY_LIMIT = 2500  # 글자 비교까지 하는 덩어리 크기(행 수 × 행 수)
+GRID_CELLS = 200_000  # 화면에 보낼 칸 수. 넘으면 같은 행을 접는다
+GRID_COLS = 150  # 화면에 보일 열 수
 
 
-def _similar(ra: list[str], rb: list[str]) -> float:
+def _similar(ra: list[str], rb: list[str], fuzzy: bool = False) -> float:
     n = max(len(ra), len(rb))
     if n == 0:
         return 1.0
-    same = sum(1 for c in range(n) if (ra[c] if c < len(ra) else "") == (rb[c] if c < len(rb) else ""))
-    return same / n
+    pairs = [(ra[c] if c < len(ra) else "", rb[c] if c < len(rb) else "") for c in range(n)]
+    score = sum(1 for va, vb in pairs if va == vb) / n
+    if score >= ROW_SIMILAR or not fuzzy:
+        return score
+    filled = [(va, vb) for va, vb in pairs if va or vb]
+    text = sum(SequenceMatcher(None, va, vb, autojunk=False).ratio() for va, vb in filled) / len(filled)
+    return text if text >= TEXT_SIMILAR else score
 
 
 def _align(a: list[list[str]], b: list[list[str]]) -> list[tuple[int | None, int | None]]:
@@ -251,7 +262,8 @@ def _align(a: list[list[str]], b: list[list[str]]) -> list[tuple[int | None, int
     if n > ALIGN_LIMIT or m > ALIGN_LIMIT:
         k = min(n, m)
         return [(i, i) for i in range(k)] + [(i, None) for i in range(k, n)] + [(None, j) for j in range(k, m)]
-    sim = [[_similar(a[i], b[j]) for j in range(m)] for i in range(n)]
+    fuzzy = n * m <= FUZZY_LIMIT
+    sim = [[_similar(a[i], b[j], fuzzy) for j in range(m)] for i in range(n)]
     score = [[0.0] * (m + 1) for _ in range(n + 1)]
     for i in range(n - 1, -1, -1):
         for j in range(m - 1, -1, -1):
@@ -275,26 +287,60 @@ def _align(a: list[list[str]], b: list[list[str]]) -> list[tuple[int | None, int
     return out
 
 
-def _sheet_diff(a: list[list[str]], b: list[list[str]]) -> list[dict]:
-    changes: list[dict] = []
+def _pairs(a: list[list[str]], b: list[list[str]]) -> list[tuple[int | None, int | None]]:
+    """두 시트의 행을 위에서부터 짝지은 목록(행 번호는 0부터). 한쪽만 있는 행은 다른 쪽이 None."""
+    out: list[tuple[int | None, int | None]] = []
     sm = SequenceMatcher(None, [tuple(r) for r in a], [tuple(r) for r in b], autojunk=False)
     for op, i1, i2, j1, j2 in sm.get_opcodes():
         if op == "equal":
+            out += [(i1 + k, j1 + k) for k in range(i2 - i1)]
             continue
         for ia, jb in _align(a[i1:i2], b[j1:j2]):
-            if ia is not None and jb is not None:
-                ra, rb = a[i1 + ia], b[j1 + jb]
-                for c in range(max(len(ra), len(rb))):
-                    va = ra[c] if c < len(ra) else ""
-                    vb = rb[c] if c < len(rb) else ""
-                    if va != vb:
-                        moved = _addr(i1 + ia + 1, c + 1) if i1 + ia != j1 + jb else None
-                        changes.append({"t": "cell", "at": _addr(j1 + jb + 1, c + 1), "was": moved, "a": va, "b": vb})
-            elif ia is not None:
-                changes.append({"t": "row_removed", "at": str(i1 + ia + 1), "a": " | ".join(x for x in a[i1 + ia] if x)})
-            else:
-                changes.append({"t": "row_added", "at": str(j1 + jb + 1), "b": " | ".join(x for x in b[j1 + jb] if x)})
-    return changes
+            out.append((None if ia is None else i1 + ia, None if jb is None else j1 + jb))
+    return out
+
+
+def _cell(row: list[str], c: int) -> str:
+    return row[c] if c < len(row) else ""
+
+
+def _sheet_diff(a: list[list[str]], b: list[list[str]]) -> tuple[list[dict], list[dict]]:
+    """바뀐 곳 목록(결과 파일용)과 나란히 볼 행 목록(화면용)."""
+    changes: list[dict] = []
+    grid: list[dict] = []
+    for ia, jb in _pairs(a, b):
+        if ia is not None and jb is not None:
+            ra, rb = a[ia], b[jb]
+            cols = [c for c in range(max(len(ra), len(rb))) if _cell(ra, c) != _cell(rb, c)]
+            if not cols:
+                grid.append({"t": "same", "a": ia + 1, "b": jb + 1, "c": rb})
+                continue
+            for c in cols:
+                moved = _addr(ia + 1, c + 1) if ia != jb else None
+                changes.append({"t": "cell", "at": _addr(jb + 1, c + 1), "was": moved, "a": _cell(ra, c), "b": _cell(rb, c)})
+            grid.append({"t": "change", "a": ia + 1, "b": jb + 1, "ca": ra, "cb": rb, "d": cols})
+        elif ia is not None:
+            changes.append({"t": "row_removed", "at": str(ia + 1), "a": " | ".join(x for x in a[ia] if x)})
+            grid.append({"t": "del", "a": ia + 1, "ca": a[ia]})
+        else:
+            changes.append({"t": "row_added", "at": str(jb + 1), "b": " | ".join(x for x in b[jb] if x)})
+            grid.append({"t": "add", "b": jb + 1, "cb": b[jb]})
+    return changes, grid
+
+
+def _view(grid: list[dict]) -> dict:
+    """화면에 보낼 행 목록: 열이 너무 많으면 자르고, 칸이 너무 많으면 같은 행을 접는다."""
+    width = max((len(r.get(k, ())) for r in grid for k in ("c", "ca", "cb")), default=0)
+    cols = min(width, GRID_COLS)
+    if width > GRID_COLS:
+        for r in grid:
+            for k in ("c", "ca", "cb"):
+                if k in r:
+                    r[k] = r[k][:GRID_COLS]
+            if "d" in r:
+                r["d"] = [c for c in r["d"] if c < GRID_COLS]
+    folded = len(grid) * max(cols, 1) > GRID_CELLS
+    return {"cols": cols, "cols_cut": width > GRID_COLS, "folded": folded, "grid": _fold(grid) if folded else grid}
 
 
 def excel_diff(a_path: Path, b_path: Path) -> dict:
@@ -303,14 +349,18 @@ def excel_diff(a_path: Path, b_path: Path) -> dict:
     total = 0
     for name in list(a) + [n for n in b if n not in a]:
         if name not in b or name not in a:
-            sheets.append({"name": name, "status": "removed" if name not in b else "added", "changes": [], "more": 0})
+            removed = name not in b
+            rows = a[name] if removed else b[name]
+            grid = [{"t": "del", "a": i + 1, "ca": r} if removed else {"t": "add", "b": i + 1, "cb": r} for i, r in enumerate(rows)]
+            sheets.append({"name": name, "status": "removed" if removed else "added", "changes": [], "more": 0, "count": 1,
+                           **_view(grid)})
             total += 1
             continue
-        changes = _sheet_diff(a[name], b[name])
+        changes, grid = _sheet_diff(a[name], b[name])
         total += len(changes)
         sheets.append({"name": name, "status": "changed" if changes else "same",
                        "changes": changes[:MAX_SHOWN], "more": max(0, len(changes) - MAX_SHOWN),
-                       "count": len(changes)})
+                       "count": len(changes), **_view(grid)})
     return {"kind": "excel", "sheets": sheets, "same": total == 0, "total": total}
 
 

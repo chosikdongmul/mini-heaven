@@ -58,9 +58,10 @@
 - 화면 코드에 색·글꼴·그림 경로를 직접 쓰지 않는다. 테마 토큰(CSS 변수 `--mh-*`, `themes/*.json`)만 쓴다. 캐릭터 그림은 `assets/character/`에서 파일 이름(face, hello, idle, working, done, fail)으로 찾고 SVG와 PNG(`이름.png`, `이름@2x.png`)를 모두 지원한다(외주 그림으로 교체할 수 있게). `tests/test_ui_rules.py`가 검사한다.
 - 사용자에게 보이는 모든 문구는 한국어, 짧고 평범한 존댓말. 문구는 `ui/src/i18n/ko.json`에 모은다. 백엔드는 문구 대신 코드(`error.code`, `message.code`)를 보내고 화면이 ko.json에서 찾는다. 도구 이름·옵션 이름은 매니페스트의 `name`/`label`.
 - 외부 엔진(FFmpeg, yt-dlp 등)은 `app/core/engines.py`를 통해서만 부른다. 경로 하드코딩 금지.
-- 테마 대비: 글자와 배경은 모든 색 테마 × 밝기 × 강조색 조합에서 4.5:1 이상(`tests/test_theme_contrast.py`, 실제 창 검사 `tests/e2e`).
+- 테마 대비: 글자와 배경은 모든 색 테마 × 밝기 × 강조색 조합에서 4.5:1 이상. 모든 조합의 색 짝은 `tests/test_theme_contrast.py`가 창 없이 한 번에 잰다
+  (새 글자·배경 짝을 쓰면 `pairs()`에 더할 것). 실제 창 검사(`tests/e2e`)는 대표 테마만: 밝기마다 기본 테마 + 대비 여유가 가장 적은 테마(`hardest_combos()`).
   색 테마는 `themes/palettes.json`(직접 고치지 말고 `scripts/make_themes.py` 의 씨앗 색을 고쳐 다시 만듦), 글꼴 조합은 `themes/fonts.json` + `ui/fonts/<id>/font.css`(라이선스 `ui/fonts/LICENSES.md`). 앱 밖 창(캡처·녹화 막대)은 기본 테마 `light/dark/accents.json` 을 쓴다.
-  글꼴이 넓어도 화면이 넘치지 않게(가장 작은 창 940×640, 모든 도구 × 글꼴 조합): `tests/e2e/test_window.py::test_fonts_do_not_break_layout` + `tests/e2e/overflow_audit.js`. 일부러 가로로 미는 영역은 `data-hscroll`.
+  글꼴이 넓어도 화면이 넘치지 않게(가장 작은 창 940×640, 설정 화면 × 글꼴 전부, 도구 화면 전부 × 창에서 재 본 가장 넓은 글꼴): `tests/e2e/test_window.py::test_fonts_do_not_break_layout` + `tests/e2e/overflow_audit.js`. 일부러 가로로 미는 영역은 `data-hscroll`.
 - 도구를 추가하면 `tests/fixtures`의 샘플로 실제 변환 테스트를 함께 추가하고, 모든 테스트를 통과시킨 뒤 커밋한다.
 - 한 단계가 끝나면 완료 기준을 하나씩 확인해 보고하고 멈춘다. 다음 단계는 요청받았을 때만 시작한다.
 
@@ -72,6 +73,7 @@ cd ui; npm install; npm run build; cd ..                          # 화면 빌�
 .\.venv\Scripts\python -m app.main                                # 실행 (빌드된 화면)
 .\.venv\Scripts\python -m app.main --dev                          # 실행 (npm run dev 화면, 고치면 바로 반영)
 .\.venv\Scripts\python -m pytest                                  # 테스트 (실제 창 테스트 포함: -m "not e2e"로 뺄 수 있음)
+powershell -ExecutionPolicy Bypass -File scripts\test.ps1         # 전체 테스트를 나눠 빨리(창 없는 건 3갈래 동시, 실제 창은 따로). -Quick 은 창 없는 것만
 .\.venv\Scripts\python -m pytest -m network                       # 인터넷에서 실제로 받아 보는 테스트(유튜브, 엔진 업데이트)
 .\.venv\Scripts\python scripts\fetch_engines.py                   # 외부 엔진 받기 (engines\, git 제외)
 .\.venv\Scripts\python scripts\make_doc_fixtures.py               # 문서 샘플 다시 만들기 (tests\fixtures\docs)

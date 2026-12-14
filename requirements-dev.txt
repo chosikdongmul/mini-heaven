@@ -1,5 +1,6 @@
 -r requirements.txt
 pytest>=8
+pytest-xdist>=3.6  # 시험을 여러 갈래로 동시에(scripts/test.ps1)
 pyinstaller>=6.16
 # 문서 샘플 만들기(scripts/make_doc_fixtures.py)
 python-docx>=1.1

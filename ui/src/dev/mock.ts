@@ -460,8 +460,9 @@ export function createMockApi(): Api {
       return { results: chosen.map((id) => ({ id, kind: "uninstall_key" as const, target: id, display: id, default: true, admin: false, size: 0, outcome: "ok" })), backup: "C:\\Users\\나\\AppData\\Roaming\\MiniHeaven\\제거 백업" };
     },
     async diff_preview(paths) {
-      // 화면 개발용 예시: 글 파일 비교 결과
+      // 화면 개발용 예시: 글 파일 비교 결과(엑셀 파일이면 엑셀 시트 비교)
       const names = paths.map((p) => p.split("\\").pop() ?? p);
+      if (/\.xlsx?$/i.test(paths[0] ?? "")) return mockExcelDiff(names);
       return {
         kind: "text" as const,
         same: false,
@@ -497,5 +498,35 @@ export function createMockApi(): Api {
       await new Promise((r) => setTimeout(r, 800));
       return { ok: true, updated: [], current: [] };
     },
+  };
+}
+
+function mockExcelDiff(names: string[]) {
+  const people = Array.from({ length: 60 }, (_, i) => [`직원${i + 1}`, i % 3 ? "영업" : "개발", String(3000000 + i * 10000), "2022-01-01"]);
+  const grid: import("../types").DiffGridRow[] = [{ t: "same", a: 1, b: 1, c: ["이름", "부서", "월급", "입사일"] }];
+  let b = 2;
+  people.forEach((r, i) => {
+    const a = i + 2;
+    if (i === 3) grid.push({ t: "add", b: b++, cb: ["최신입", "영업", "2600000", "2026-02-01"] });
+    if (i === 7) return void grid.push({ t: "del", a, ca: r });
+    if (i === 12 || i === 40) {
+      const nb = [...r];
+      nb[i === 12 ? 2 : 1] = i === 12 ? "3500000" : "마케팅";
+      return void grid.push({ t: "change", a, b: b++, ca: r, cb: nb, d: [i === 12 ? 2 : 1] });
+    }
+    grid.push({ t: "same", a, b: b++, c: r });
+  });
+  grid.push({ t: "add", b: b++, cb: ["직원99", "개발", "3100000", "2026-02-10"] });
+  return {
+    kind: "excel" as const,
+    same: false,
+    names,
+    total: 7,
+    sheets: [
+      { name: "직원", status: "changed" as const, changes: [], more: 0, count: 5, cols: 4, grid },
+      { name: "메모", status: "changed" as const, changes: [], more: 0, count: 1, cols: 1, grid: [{ t: "change" as const, a: 1, b: 1, ca: ["1월 기준"], cb: ["2월 기준"], d: [0] }] },
+      { name: "요약", status: "same" as const, changes: [], more: 0, count: 0, cols: 2, grid: [{ t: "same" as const, a: 1, b: 1, c: ["부서", "인원"] }] },
+      { name: "부서", status: "added" as const, changes: [], more: 0, count: 1, cols: 1, grid: [{ t: "add" as const, b: 1, cb: ["영업"] }, { t: "add" as const, b: 2, cb: ["개발"] }] },
+    ],
   };
 }

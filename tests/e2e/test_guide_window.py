@@ -1,5 +1,6 @@
 """사용 설명서 화면을 실제 앱 창에서: 왼쪽 메뉴·홈에서 열기, 그림 읽기·크게 보기, '도구 열기' 단추,
-모든 색 테마 × 라이트·다크 글자 대비, 가장 작은 창(940×640) × 글꼴 전부에서 넘침 없음, 고칠 곳 안내."""
+대표 색 테마(밝기마다 기본 + 대비 여유가 가장 적은 테마) 글자 대비, 가장 작은 창(940×640) × 글꼴 전부에서 넘침 없음,
+고칠 곳 안내. 모든 색 테마 조합의 색 짝은 tests/test_theme_contrast.py 가 창 없이 잰다."""
 
 from __future__ import annotations
 
@@ -11,6 +12,7 @@ from pathlib import Path
 import pytest
 
 from app.core import guide, paths
+from test_theme_contrast import hardest_combos
 from test_window import AUDIT_JS, OVERFLOW_JS, wait_for
 
 pytestmark = pytest.mark.e2e
@@ -35,7 +37,8 @@ def test_guide_in_real_window(tmp_path, monkeypatch):
     window = create_window(api)
     report: dict = {"contrast": {}, "overflow": {}}
     themes = api.bootstrap()["themes"]
-    palettes = [p["id"] for p in themes["palettes"]]
+    hardest = hardest_combos()
+    looks = [(mode, pid, accent) for mode in ("light", "dark") for pid, accent in (("default", "theme"), hardest[mode])]
     fonts = [f["id"] for f in themes["fonts"]]
 
     def js(code):
@@ -81,15 +84,14 @@ def test_guide_in_real_window(tmp_path, monkeypatch):
             wait_for(lambda: exists("[data-testid=tool-media_trim]"), 10)
             report["open_tool"] = True
 
-            # 색 테마 전부 × 라이트·다크 글자 대비(설명서 화면 전체)
-            for mode in ("light", "dark"):
-                for pid in palettes:
-                    api.set_settings({"theme": mode, "accent": "theme", "palette": pid})
-                    open_guide()
-                    wait_for(lambda: js("document.documentElement.dataset.palette") == pid and js("document.documentElement.dataset.mode") == mode)
-                    time.sleep(0.35)
-                    report["contrast"][f"{mode}/{pid}"] = json.loads(js(AUDIT_JS))
-            api.set_settings({"theme": "light", "palette": "default"})
+            # 대표 색 테마 × 라이트·다크 글자 대비(설명서 화면 전체)
+            for mode, pid, accent in looks:
+                api.set_settings({"theme": mode, "accent": accent, "palette": pid})
+                open_guide()
+                wait_for(lambda: js("document.documentElement.dataset.palette") == pid and js("document.documentElement.dataset.mode") == mode)
+                time.sleep(0.35)
+                report["contrast"][f"{mode}/{pid}/{accent}"] = json.loads(js(AUDIT_JS))
+            api.set_settings({"theme": "light", "palette": "default", "accent": "theme"})
 
             # 가장 작은 창 × 글꼴 전부: 넘침 없음
             window.resize(940, 640)
@@ -128,5 +130,5 @@ def test_guide_in_real_window(tmp_path, monkeypatch):
     assert "없는그림.webp" in report["problems_text"] and "없는 도구" in report["problems_text"]
     bad = {k: v["failures"] for k, v in report["contrast"].items() if v["failures"]}
     assert not bad, bad
-    assert len(report["contrast"]) == len(palettes) * 2 + 2
+    assert len(report["contrast"]) == len(looks) + 2
     assert not report["overflow"], report["overflow"]

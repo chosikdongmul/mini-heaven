@@ -2,8 +2,9 @@
 
 - 시험 도구(10초 대기): 파일 넣기 → 실행 → 진행률 → 완료 캐릭터
 - 실행 중 다른 화면으로 가도 작업이 계속됨
-- 라이트·다크 × 강조색 5개 모든 조합에서 화면의 모든 글자가 배경과 4.5:1 이상
-- 색 테마 전부 × 라이트·다크에서도 같은 대비(설정 화면의 미리보기 카드 포함), 글꼴 조합 바꾸기
+- 대표 테마(밝기마다 기본 테마 + 대비 여유가 가장 적은 테마)에서 화면의 모든 글자가 배경과 4.5:1 이상
+  (설정 화면의 색 테마 미리보기 카드 포함). 모든 조합의 색 짝은 tests/test_theme_contrast.py 가 창 없이 잰다.
+- 글꼴 조합 바꾸기
 
 창을 직접 띄우므로 30초쯤 걸린다. 빼고 돌리려면: pytest -m "not e2e"
 """
@@ -17,6 +18,7 @@ from pathlib import Path
 import pytest
 
 from app.core import paths
+from test_theme_contrast import hardest_combos
 
 pytestmark = pytest.mark.e2e
 
@@ -191,50 +193,52 @@ def test_stage0_in_real_window(sample):
             report["badge_after"] = js("document.querySelector('[data-testid=tray-badge]')?.textContent ?? null")
             step("완료: 완료 캐릭터 + 폴더 열기")
 
-            # 모든 테마 조합에서 글자 대비 (설정 화면의 버튼으로 바꿈)
+            # 대표 테마에서 글자 대비(설정 화면의 버튼으로 바꿈). 모든 조합의 색 짝은 tests/test_theme_contrast.py 가
+            # 파이썬으로 재고, 여기서는 화면이 색을 제대로 쓰는지만 본다: 밝기마다 기본 테마(강조색 하나씩 돌아가며)와
+            # 대비 여유가 가장 적은 테마. 설정 화면에는 모든 색 테마의 미리보기 카드가 펼쳐져 있어 함께 재진다.
             accents = list(api.bootstrap()["themes"]["accents"])
-            for mode in ("light", "dark"):
-                for accent in accents:
-                    click("[data-testid=nav-settings]")
-                    wait_for(lambda: exists("[data-testid=settings]"))
-                    click(f"[data-testid=theme-{mode}]")
-                    click(f"[data-testid=accent-{accent}]")
-                    wait_for(lambda: js("document.documentElement.dataset.mode") == mode)
-                    audit(f"{mode}/{accent}/설정")
-                    click("[data-testid=nav-tool-demo_wait]")
-                    wait_for(lambda: exists("[data-testid=result]"))
-                    audit(f"{mode}/{accent}/도구 결과")
-                    click("[data-testid=nav-home]")
-                    wait_for(lambda: exists(".home"))
-                    click("[data-testid=tray-button]")
-                    wait_for(lambda: exists("[data-testid=tray-panel]"))
-                    audit(f"{mode}/{accent}/홈+작업 목록")
-                    click("[data-testid=tray-button]")
-            step("테마 10개 조합 × 화면 3개 글자 대비")
-
-            # 색 테마 전부 × 라이트·다크 (테마 색). 설정 화면에는 모든 테마의 미리보기 카드도 있다
-            palettes = [p["id"] for p in api.bootstrap()["themes"]["palettes"]]
-            report["palettes"] = len(palettes)
-            for mode in ("light", "dark"):
-                for pid in palettes:
-                    click("[data-testid=nav-settings]")
-                    wait_for(lambda: exists("[data-testid=settings]"))
-                    click(f"[data-testid=theme-{mode}]")
-                    click("[data-testid=accent-theme]")
-                    if not exists(f"[data-testid=palette-{pid}]"):  # 접혀 있으면 펼치기
-                        click("[data-testid=look-toggle-palette]")
-                    click(f"[data-testid=palette-{pid}]")
-                    wait_for(lambda: js("document.documentElement.dataset.palette") == pid and js("document.documentElement.dataset.mode") == mode)
-                    audit(f"{mode}/{pid}/설정")
-                    click("[data-testid=nav-tool-demo_wait]")
-                    wait_for(lambda: exists("[data-testid=result]"))
-                    audit(f"{mode}/{pid}/도구 결과")
-            # 창 맨 위 제목 줄도 테마 색(마지막 테마의 다크, 왼쪽 메뉴 바탕색). 윈도우 11 DWM
+            hardest = hardest_combos()
+            looks = [
+                ("light", "default", accents[0]), ("light", *hardest["light"]),
+                ("dark", "default", accents[1]), ("dark", *hardest["dark"]),
+            ]
+            report["looks"] = looks
+            for mode, pid, accent in looks:
+                click("[data-testid=nav-settings]")
+                wait_for(lambda: exists("[data-testid=settings]"))
+                click(f"[data-testid=theme-{mode}]")
+                if not exists(f"[data-testid=palette-{pid}]"):  # 접혀 있으면 펼치기
+                    click("[data-testid=look-toggle-palette]")
+                click(f"[data-testid=palette-{pid}]")
+                click(f"[data-testid=accent-{accent}]")
+                wait_for(lambda: js("document.documentElement.dataset.palette") == pid and js("document.documentElement.dataset.mode") == mode)
+                audit(f"{mode}/{pid}/{accent}/설정")
+                click("[data-testid=nav-tool-demo_wait]")
+                wait_for(lambda: exists("[data-testid=result]"))
+                audit(f"{mode}/{pid}/{accent}/도구 결과")
+                click("[data-testid=nav-home]")
+                wait_for(lambda: exists(".home"))
+                click("[data-testid=tray-button]")
+                wait_for(lambda: exists("[data-testid=tray-panel]"))
+                audit(f"{mode}/{pid}/{accent}/홈+작업 목록")
+                click("[data-testid=tray-button]")
+            step("대표 테마 4개 × 화면 3개 글자 대비")
+            # 창 맨 위 제목 줄도 테마 색(마지막에 고른 다크 테마의 왼쪽 메뉴 바탕색). 윈도우 11 DWM
             from app.core import titlebar
 
-            last = api.bootstrap()["themes"]["palettes"][-1]["dark"]["color"]["sidebar"]
+            last_pid = looks[-1][1]
+            last = next(p for p in api.bootstrap()["themes"]["palettes"] if p["id"] == last_pid)["dark"]["color"]["sidebar"]
             [hwnd] = titlebar.own_windows(window.title)
-            report["titlebar"] = wait_for(lambda: _titlebar_pixel(hwnd) == last, 5)
+            seen = []  # 실패하면 화면에 실제로 보인 색을 알려 주려고
+
+            def titlebar_ok():
+                seen.append(_titlebar_pixel(hwnd))
+                return seen[-1] == last
+
+            try:
+                report["titlebar"] = wait_for(titlebar_ok, 5)
+            except TimeoutError:
+                report["titlebar"] = f"{last} 이어야 하는데 화면은 {seen[-1]}"
             # 홈으로 오면 로고가 한 번 콩(앱 이름 움직임)
             click("[data-testid=nav-home]")
             report["brand_hop"] = wait_for(lambda: exists("[data-testid=brand] .brand-logo.hop"), 5)
@@ -252,7 +256,7 @@ def test_stage0_in_real_window(sample):
             if not exists("[data-testid=palette-default]"):
                 click("[data-testid=look-toggle-palette]")
             click("[data-testid=palette-default]")
-            step("색 테마 전부 × 라이트·다크 글자 대비, 글꼴 바꾸기")
+            step("글꼴 바꾸기")
 
             # 캐릭터 숨기기
             click("[data-testid=nav-settings]")
@@ -280,9 +284,11 @@ def test_stage0_in_real_window(sample):
     out = Path(report["outputs"][0])
     assert out.name == "가족 여행 영상 🎉_시험.txt" and out.parent == sample.parent and out.exists()
     assert report["badge_after"] is None
-    assert len(report["contrast"]) == 30 + report["palettes"] * 2 * 2
+    assert len(report["contrast"]) == 4 * 3
+    assert {pid for _, pid, _ in report["looks"]} - {"default"}, "대비 여유가 가장 적은 테마도 봐야 함"
     assert report["font_lab"] is True
-    assert report["titlebar"] is True and report["brand_hop"] is True
+    assert report["titlebar"] is True, report["titlebar"]
+    assert report["brand_hop"] is True
     bad = {k: v["failures"] for k, v in report["contrast"].items() if v["failures"]}
     assert not bad, bad
     assert min(v["checked"] for v in report["contrast"].values()) > 10
@@ -290,7 +296,8 @@ def test_stage0_in_real_window(sample):
 
 
 # ---------------------------------------------------------------------------
-# 글꼴 조합마다 화면이 넘치지 않는지(넓은 글꼴에서 줄이 패널 밖으로 나가거나 이름표가 세로로 접히던 문제)
+# 글꼴 조합마다 화면이 넘치지 않는지(넓은 글꼴에서 줄이 패널 밖으로 나가거나 이름표가 세로로 접히던 문제).
+# 설정 화면은 글꼴 전부, 도구 화면 전부는 실제로 재서 가장 넓은 글꼴 하나로.
 # ---------------------------------------------------------------------------
 
 OVERFLOW_JS = (Path(__file__).with_name("overflow_audit.js")).read_text(encoding="utf-8")
@@ -354,7 +361,7 @@ def test_fonts_do_not_break_layout(tmp_path):
     api = Api()
     api.set_settings({"download_folder": str(long_folder), "output_mode": "folder", "output_folder": str(long_folder), "theme": "light"})
     window = create_window(api)
-    report: dict = {"problems": {}, "checked": 0}
+    report: dict = {"problems": {}, "checked": 0, "widths": {}}
     tools = api.bootstrap()["tools"]
     family = {f["id"]: f["family"] for f in api.bootstrap()["themes"]["fonts"]}
     fonts = list(family)
@@ -379,7 +386,8 @@ def test_fonts_do_not_break_layout(tmp_path):
             wait_for(lambda: exists(".sidebar"), 30)
             window.resize(940, 640)  # 가장 작은 창 크기
             time.sleep(0.5)
-            for font in fonts:
+
+            def use_font(font):
                 click("[data-testid=nav-settings]")
                 wait_for(lambda: exists("[data-testid=look-toggle-font]"))
                 if not exists(f"[data-testid=font-{font}]"):
@@ -387,24 +395,37 @@ def test_fonts_do_not_break_layout(tmp_path):
                 click(f"[data-testid=font-{font}]")
                 first = family[font].split(",")[0].strip().strip("'\"")
                 wait_for(lambda: first in js("getComputedStyle(document.body).fontFamily"))
+                wait_for(lambda: js("document.fonts.status === 'loaded'"), 10)
                 time.sleep(0.4)
-                for toggle in ("palette", "font"):  # 펼친 미리보기 카드도
+
+            # 글꼴마다 설정 화면(펼친 미리보기 카드 포함) + 긴 한글 줄의 폭
+            for font in fonts:
+                use_font(font)
+                for toggle in ("palette", "font"):
                     if not exists(f"[data-testid=look-toggle-{toggle}][aria-expanded=true]"):
                         click(f"[data-testid=look-toggle-{toggle}]")
                 time.sleep(0.2)
                 audit(f"{font}/설정")
-                for tool in tools:
-                    if not exists(f"[data-testid=nav-tool-{tool['id']}]"):
-                        click(f"[data-testid=nav-cat-{tool['category']}]")
-                    wait_for(lambda: exists(f"[data-testid=nav-tool-{tool['id']}]"))
-                    click(f"[data-testid=nav-tool-{tool['id']}]")
-                    wait_for(lambda: exists(f"[data-testid=tool-{tool['id']}]"))
-                    sample = next((files[i] for i in tool.get("inputs", []) if i in files), None)
-                    if sample is not None and not js("document.querySelector('[data-testid=file-list]') !== null"):
-                        api._events.emit("drop", {"paths": [str(sample)]})
-                        time.sleep(0.8)
-                    time.sleep(0.15)
-                    audit(f"{font}/{tool['id']}")
+                js(f"(() => {{ const s = document.createElement('span'); s.id = 'width-probe'; s.textContent = {json.dumps(LONG * 2)};"
+                   " s.style.cssText = 'position:absolute;visibility:hidden;white-space:nowrap'; document.querySelector('.main').append(s); })()")
+                wait_for(lambda: js("document.fonts.status === 'loaded'"), 10)
+                report["widths"][font] = js("(() => { const s = document.getElementById('width-probe'); const w = s.getBoundingClientRect().width; s.remove(); return w; })()")
+            # 도구 화면 전부는 가장 넓은 글꼴로만(좁은 글꼴에서만 넘치는 화면은 없다)
+            widest = max(report["widths"], key=report["widths"].get)
+            report["widest"] = widest
+            use_font(widest)
+            for tool in tools:
+                if not exists(f"[data-testid=nav-tool-{tool['id']}]"):
+                    click(f"[data-testid=nav-cat-{tool['category']}]")
+                wait_for(lambda: exists(f"[data-testid=nav-tool-{tool['id']}]"))
+                click(f"[data-testid=nav-tool-{tool['id']}]")
+                wait_for(lambda: exists(f"[data-testid=tool-{tool['id']}]"))
+                sample = next((files[i] for i in tool.get("inputs", []) if i in files), None)
+                if sample is not None and not js("document.querySelector('[data-testid=file-list]') !== null"):
+                    api._events.emit("drop", {"paths": [str(sample)]})
+                    time.sleep(0.8)
+                time.sleep(0.15)
+                audit(f"{widest}/{tool['id']}")
         except Exception as exc:  # 창을 닫아야 테스트가 끝나므로 잡아서 보고
             report["error"] = repr(exc)
         finally:
@@ -414,7 +435,8 @@ def test_fonts_do_not_break_layout(tmp_path):
 
     print(json.dumps(report, ensure_ascii=False, indent=1))
     assert "error" not in report, report["error"]
-    assert report["checked"] == len(fonts) * (len(tools) + 1)
+    assert report["checked"] == len(fonts) + len(tools)
+    assert len(set(report["widths"].values())) > 1, "글꼴마다 폭이 달라야 함(글꼴이 실제로 바뀌었는지)"
     assert not report["problems"], report["problems"]
 
 
@@ -1563,7 +1585,11 @@ def test_stage6_file_diff(tmp_path):
     for path, food in ((xa, 52000), (xb, 61000)):
         wb = openpyxl.Workbook()
         wb.active.title = "지출"
-        for r in (["항목", "금액"], ["식비", food], ["교통", 15000]):
+        rows = [["항목", "금액"], ["식비", food], ["교통", 15000]] + [[f"기타{i}", 1000 * i] for i in range(1, 41)]
+        if path == xb:
+            rows.insert(10, ["간식", 8000])  # 11월에만 있는 행(아래 행이 밀림)
+            wb.create_sheet("메모").append(["11월에 새로 만든 시트"])
+        for r in rows:
             wb.active.append(r)
         wb.save(path)
     api = Api()
@@ -1609,7 +1635,30 @@ def test_stage6_file_diff(tmp_path):
             click("[data-testid=again]")  # 새로 하기(넣은 파일 비움)
             wait_for(lambda: not exists("[data-testid=diff-view]"))
             api._events.emit("drop", {"paths": [str(xa), str(xb)]})
-            report["excel"] = wait_for(lambda: js("[...document.querySelectorAll('.diff-cells tbody tr')].map(r => [...r.cells].map(c => c.textContent))") or None, 10)
+            # 엑셀: 두 시트를 표 두 개로 나란히(같은 행끼리 같은 높이), 시트 고르기, 다른 곳만 보기, 다음 다른 곳
+            wait_for(lambda: exists("[data-testid=xd-pane-b] .xd-row"), 10)
+            report["tabs"] = js("[...document.querySelectorAll('[data-testid=xd-tabs] button')].map(b => b.textContent)")
+            report["sheet_summary"] = text("[data-testid=xd-sheet-summary]")
+            report["changed_cells"] = js("['a','b'].map(s => [...document.querySelectorAll(`[data-testid=xd-pane-${s}] .xd-change .xd-d`)].map(e => e.textContent))")
+            report["rows_a"] = js("[...document.querySelectorAll('[data-testid=xd-pane-a] .xd-row')].slice(0, 12).map(e => e.dataset.row + ':' + e.textContent)")
+            report["rows_b"] = js("[...document.querySelectorAll('[data-testid=xd-pane-b] .xd-row')].slice(0, 12).map(e => e.dataset.row + ':' + e.textContent)")
+            report["aligned"] = js("""(() => {
+              const tops = (s) => [...document.querySelectorAll(`[data-testid=xd-pane-${s}] .xd-row`)].map(e => Math.round(e.getBoundingClientRect().top));
+              return JSON.stringify(tops('a')) === JSON.stringify(tops('b')) && tops('a').length > 10;
+            })()""")
+            js("(() => { const a = document.querySelector('[data-testid=xd-pane-a]'); a.scrollTop = 300; a.dispatchEvent(new Event('scroll')); })()")
+            report["scroll_sync"] = wait_for(lambda: js("document.querySelector('[data-testid=xd-pane-b]').scrollTop") or None, 5)
+            report["scroll_a"] = js("document.querySelector('[data-testid=xd-pane-a]').scrollTop")
+            report["excel_contrast"] = json.loads(js(AUDIT_JS))
+            click("[data-testid=xd-next]")
+            click("[data-testid=xd-next]")
+            report["pos"] = wait_for(lambda: (lambda s: s if s and s.startswith("2") else None)(text("[data-testid=xd-pos]")), 5)
+            report["current"] = js("[...document.querySelectorAll('[data-testid=xd-pane-b] .xd-cur')].map(e => e.textContent)")
+            click("[data-testid=xd-only]")
+            report["only_diff"] = wait_for(lambda: js("[...document.querySelectorAll('[data-testid=xd-pane-b] .xd-row')].map(e => e.dataset.row + ':' + e.textContent)") or None, 5)
+            click("[data-testid=xd-tabs] button[data-sheet=메모]")
+            report["memo"] = wait_for(lambda: (lambda s: s if s and "메모" in s else None)(text("[data-testid=xd-sheet-summary]")), 5)
+            report["memo_rows"] = js("['a','b'].map(s => [...document.querySelectorAll(`[data-testid=xd-pane-${s}] .xd-row`)].map(e => e.dataset.row))")
         except Exception as exc:
             report["exception"] = repr(exc)
         finally:
@@ -1624,7 +1673,18 @@ def test_stage6_file_diff(tmp_path):
     assert not report["contrast"]["failures"]
     assert Path(report["job"]["outputs"][0]).name == "회의록 초안_비교.html"
     assert "HTML" in report["note"]
-    assert ["B2", "52000", "61000"] in report["excel"]
+    assert report["tabs"] == ["지출2곳", "메모새 시트"]
+    assert report["sheet_summary"] == "'지출' 시트: 다른 곳 2개"
+    assert report["changed_cells"] == [["52000"], ["61000"]]
+    # 11월에만 있는 '간식' 행: 오른쪽은 초록 행, 왼쪽은 같은 높이의 빈 줄
+    assert report["rows_b"][10] == "add:11간식8000" and report["rows_a"][10] == "gap:"
+    assert report["rows_a"][11] == "same:11기타88000" and report["rows_b"][11] == "same:12기타88000"
+    assert report["aligned"]
+    assert report["scroll_sync"] == report["scroll_a"] > 0
+    assert not report["excel_contrast"]["failures"], report["excel_contrast"]["failures"]
+    assert report["pos"] == "2번째 / 2군데" and report["current"] == ["11간식8000"]
+    assert report["only_diff"] == ["skip:같은 행 1개", "change:2식비61000", "skip:같은 행 8개", "add:11간식8000", "skip:같은 행 33개"]
+    assert report["memo"] == "'메모' 시트가 새로 생겼어요" and report["memo_rows"] == [["gap"], ["add"]]
 
 
 def test_stage6_program_uninstall(tmp_path, monkeypatch):

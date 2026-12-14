@@ -3321,16 +3321,12 @@ table.diff-table {
 }
 
 .diff-del td.diff-a,
-.diff-change td.diff-a,
-.diff-row_removed td,
-.diff-cell td.diff-a {
+.diff-change td.diff-a {
   background: var(--mh-diff-del);
 }
 
 .diff-add td.diff-b,
-.diff-change td.diff-b,
-.diff-row_added td,
-.diff-cell td.diff-b {
+.diff-change td.diff-b {
   background: var(--mh-diff-add);
 }
 
@@ -3352,20 +3348,272 @@ table.diff-table {
   padding: 3px;
 }
 
-.diff-sheet {
+/* 엑셀 나란히 비교 */
+
+.xd {
   display: flex;
   flex-direction: column;
+  gap: 10px;
+  min-width: 0;
+}
+
+.xd-tabs {
+  align-self: flex-start;
+  max-width: 100%;
+}
+
+.xd-tabs button {
+  display: inline-flex;
+  align-items: center;
   gap: 6px;
 }
 
-.diff-cells td {
-  white-space: pre-wrap;
-  word-break: break-all;
+.xd-badge {
+  font-size: 12px;
+  font-weight: 600;
+  padding: 1px 7px;
+  border-radius: 999px;
+  background: var(--mh-card);
+  border: 1px solid var(--mh-border);
+  color: var(--mh-text-muted);
 }
 
-.diff-where {
-  white-space: nowrap;
+.xd-badge-changed {
+  background: var(--mh-warning-soft);
+  color: var(--mh-text);
+}
+
+.xd-badge-added {
+  background: var(--mh-diff-add);
+  color: var(--mh-text);
+}
+
+.xd-badge-removed {
+  background: var(--mh-diff-del);
+  color: var(--mh-text);
+}
+
+.xd-bar {
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.xd-title {
+  font-weight: 650;
+}
+
+.xd-spacer {
+  flex: 1;
+}
+
+.xd-only {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 14px;
+  cursor: pointer;
+}
+
+.xd-pos {
+  font-size: 13px;
   font-variant-numeric: tabular-nums;
+}
+
+.xd-note {
+  margin: 0;
+  font-size: 13px;
+}
+
+.xd-panes {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 8px;
+}
+
+.xd-side {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+
+.xd-caption {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--mh-text-muted);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.xd-pane {
+  overflow: auto;
+  border: 1px solid var(--mh-border);
+  border-radius: 8px;
+  background: var(--mh-card);
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+}
+
+.xd-pane:focus-visible {
+  outline: 2px solid var(--mh-accent);
+  outline-offset: 1px;
+}
+
+.xd-inner {
+  position: relative;
+}
+
+.xd-head {
+  position: sticky;
+  top: 0;
+  z-index: 3;
+  display: flex;
+  background: var(--mh-bg);
+  border-bottom: 1px solid var(--mh-border-strong);
+  color: var(--mh-text-muted);
+  font-weight: 600;
+}
+
+.xd-head .xd-c {
+  text-align: center;
+  line-height: 25px;
+}
+
+.xd-head .xd-no {
+  background: var(--mh-bg);
+  z-index: 4;
+}
+
+.xd-rows {
+  position: absolute;
+  left: 0;
+}
+
+.xd-row {
+  display: flex;
+  height: 26px;
+}
+
+.xd-c,
+.xd-no {
+  flex: none;
+  box-sizing: border-box;
+  height: 100%;
+  padding: 0 7px;
+  line-height: 25px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  border-right: 1px solid var(--mh-border);
+  border-bottom: 1px solid var(--mh-border);
+}
+
+.xd-no {
+  position: sticky;
+  left: 0;
+  z-index: 2;
+  text-align: right;
+  color: var(--mh-text-muted);
+  background: var(--mh-bg);
+  user-select: none;
+}
+
+.xd-change .xd-c {
+  background: var(--mh-warning-soft);
+}
+
+.xd-change .xd-no {
+  background: var(--mh-warning-soft);
+}
+
+.xd-pane-a .xd-change .xd-c.xd-d {
+  background: var(--mh-diff-del-strong);
+  font-weight: 600;
+}
+
+.xd-pane-b .xd-change .xd-c.xd-d {
+  background: var(--mh-diff-add-strong);
+  font-weight: 600;
+}
+
+.xd-add .xd-c,
+.xd-add .xd-no {
+  background: var(--mh-diff-add);
+}
+
+.xd-del .xd-c,
+.xd-del .xd-no {
+  background: var(--mh-diff-del);
+}
+
+.xd-gap {
+  background: repeating-linear-gradient(135deg, var(--mh-border) 0 1px, var(--mh-bg) 1px 7px);
+  border-bottom: 1px solid var(--mh-border);
+  box-sizing: border-box;
+}
+
+.xd-skip {
+  position: relative;
+  background: var(--mh-bg);
+  border-bottom: 1px solid var(--mh-border);
+  box-sizing: border-box;
+}
+
+.xd-skip .xd-no {
+  border-bottom: none;
+}
+
+.xd-skip-text {
+  position: sticky;
+  padding: 0 10px;
+  line-height: 25px;
+  color: var(--mh-text-muted);
+  white-space: nowrap;
+}
+
+.xd-row.xd-cur .xd-no {
+  background: var(--mh-accent);
+  color: var(--mh-on-accent);
+  font-weight: 700;
+}
+
+.xd-legend {
+  gap: 6px;
+  flex-wrap: wrap;
+  font-size: 13px;
+}
+
+.xd-key {
+  width: 14px;
+  height: 14px;
+  border-radius: 3px;
+  border: 1px solid var(--mh-border);
+  margin-left: 8px;
+}
+
+.xd-key:first-child {
+  margin-left: 0;
+}
+
+.xd-key-row {
+  background: var(--mh-warning-soft);
+}
+
+.xd-key-change {
+  background: linear-gradient(90deg, var(--mh-diff-del-strong) 50%, var(--mh-diff-add-strong) 50%);
+}
+
+.xd-key-add {
+  background: var(--mh-diff-add);
+}
+
+.xd-key-del {
+  background: var(--mh-diff-del);
+}
+
+.xd-key-gap {
+  background: repeating-linear-gradient(135deg, var(--mh-border) 0 1px, var(--mh-bg) 1px 5px);
 }
 
 /* ---------- 프로그램 강제 제거 ---------- */

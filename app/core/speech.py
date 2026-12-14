@@ -262,21 +262,24 @@ def _run(ctx, audio, language: str, accurate: bool, duration: float, force_cpu: 
     """따로 도는 스레드에서 인식하고, 여기서는 0.25초마다 취소를 살피며 진행률을 낸다. clips: 노래 모드 조각"""
     pipe = _load_pipeline(force_cpu)
     mode = {"vad_filter": False, "clip_timestamps": clips} if clips else {}
-    try:
-        segments, info = pipe.transcribe(
-            audio, language=None if language == "auto" else language, beam_size=5 if accurate else 1,
-            batch_size=BATCH, word_timestamps=True, **mode,
-        )
-    except Exception as exc:  # 소리를 읽을 수 없는 파일
-        if _gpu_library_error(exc) and not force_cpu:
-            return _run(ctx, audio, language, accurate, duration, force_cpu=True, clips=clips)
-        raise ToolError("not_media", str(exc)[-300:], name="") from exc
-
     results: queue.Queue = queue.Queue()
     stop = threading.Event()
 
     def work() -> None:
+        # 말소리 찾기·소리 특징 뽑기도 긴 파일이면 몇 초~수십 초 걸린다: 여기(따로 도는 스레드)서 해야
+        # 그동안에도 진행률이 움직이고 취소가 바로 된다
         try:
+            segments, info = pipe.transcribe(
+                audio, language=None if language == "auto" else language, beam_size=5 if accurate else 1,
+                batch_size=BATCH, word_timestamps=True, **mode,
+            )
+        except Exception as exc:  # 소리를 읽을 수 없는 파일
+            results.put(("bad", exc))
+            return
+        results.put(("info", info))
+        try:
+            if stop.is_set():
+                return  # 준비하는 동안 취소됨: 첫 묶음을 시작하지 않는다
             for seg in segments:
                 if stop.is_set():
                     return  # 취소됨: 지금 묶음이 끝나면 그만둔다
@@ -291,6 +294,7 @@ def _run(ctx, audio, language: str, accurate: bool, duration: float, force_cpu: 
     pace = 45.0  # 첫 묶음이 걸릴 것 같은 시간(초). 한 번 나오면 실제 걸린 시간으로 바꾼다
     done = 0.0
     cues: list[Cue] = []
+    info = None
     try:
         while True:
             if ctx.cancelled:
@@ -301,8 +305,15 @@ def _run(ctx, audio, language: str, accurate: bool, duration: float, force_cpu: 
                 waited = time.time() - last_at
                 ctx.progress(0.02 + 0.97 * min(0.99, _creep(done, waited, step, pace)), "stt_listening")
                 continue
+            if kind == "info":
+                info = item
+                continue
             if kind == "end":
                 break
+            if kind == "bad":
+                if _gpu_library_error(item) and not force_cpu:
+                    return _run(ctx, audio, language, accurate, duration, force_cpu=True, clips=clips)
+                raise ToolError("not_media", str(item)[-300:], name="") from item
             if kind == "error":
                 if _gpu_library_error(item) and not force_cpu:
                     return _run(ctx, audio, language, accurate, duration, force_cpu=True, clips=clips)
@@ -327,15 +338,19 @@ def transcribe(ctx, src: Path, language: str = "auto", accurate: bool = False,
     outer = ctx
     if split:
         ctx = _Scaled(outer, 0.0, 0.75)
+    # 인식 전 준비(모델·소리 꺼내기·노래인지 보기·말 알아보기)도 한 단계씩 진행률을 올린다: 1%에 멈춰 보이지 않게
     ctx.progress(0.005, "stt_loading")
     _load_pipeline()
     ctx.progress(0.01, "stt_loading")
     audio = _decode(src)
+    ctx.progress(0.013, "stt_listening")
     duration = max(len(audio) / 16000, 0.1)
     clips = music_clips(audio)
     if clips:
         ctx.note("stt_music")
+    ctx.progress(0.016, "stt_listening")
     picked = _pick_language(language, audio, clips)
+    ctx.progress(0.02, "stt_listening")
     if picked != language:
         ctx.note("stt_language", lang=LANG_NAMES.get(picked, picked), music=bool(clips))
         language = picked

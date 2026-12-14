@@ -14,6 +14,29 @@ for stream in (sys.stdout, sys.stderr):
 FIXTURES = ROOT / "tests" / "fixtures"
 
 
+# 여러 갈래로 나눠 돌릴 때(pytest -n 4 --dist loadgroup) 컴퓨터에 하나뿐인 것을 쓰는 시험은
+# 같은 갈래에서 차례로 돈다. 화면 녹화는 한 번에 하나만, 음성 인식·목소리 모델은 CPU를 다 써서
+# 서로 겹치면 '빨라야 한다' 시험이 틀어진다.
+_SERIAL_GROUPS = {
+    "capture": ("test_tier3_media.py", "test_live_record.py", "test_capture.py"),
+    "window": ("e2e/", "test_clipboard_paste.py", "test_titlebar.py", "test_instance.py"),
+    "ml": ("test_tier2_speech.py", "test_diarize.py", "test_voice.py", "test_spellfix.py"),
+    "hancom": ("test_doc_tools.py",),
+}
+
+
+def pytest_collection_modifyitems(items):
+    for item in items:
+        rel = Path(str(item.fspath)).relative_to(ROOT / "tests").as_posix()
+        if rel.startswith("e2e/") and "record" in item.name:
+            item.add_marker(pytest.mark.xdist_group("capture"))
+            continue
+        for group, prefixes in _SERIAL_GROUPS.items():
+            if any(rel.startswith(p) for p in prefixes):
+                item.add_marker(pytest.mark.xdist_group(group))
+                break
+
+
 @pytest.fixture(autouse=True)
 def isolated_home(tmp_path, monkeypatch):
     """설정 파일이 실제 %APPDATA%를 건드리지 않게."""

@@ -133,6 +133,64 @@ def test_excel_cells_rows_and_sheets(tmp_path):
     assert r["total"] == 3 + 2  # 칸 1 + 행 2 + 시트 2
 
 
+def test_excel_side_by_side_grid(tmp_path):
+    """화면에 나란히 볼 행 목록: 같은 행끼리 맞추고, 한쪽에만 있는 행은 반대쪽이 빈 줄(add/del), 바뀐 칸 번호까지."""
+    a = _book(tmp_path / "1월.xlsx", {"직원": ROWS, "메모": [["1월 기준"]], "옛 시트": [["지움"]]})
+    new = [list(r) for r in ROWS]
+    new[2][2] = 4_500_000
+    new.insert(2, ["최신입", "영업", 2_600_000])
+    del new[4]
+    b = _book(tmp_path / "2월.xlsx", {"직원": new, "메모": [["2월 기준"]], "부서": [["영업"], ["개발"]]})
+    sheets = {s["name"]: s for s in diff.compare(a, b)["sheets"]}
+    staff = sheets["직원"]
+    assert staff["cols"] == 3 and not staff["folded"] and not staff["cols_cut"]
+    assert [(r["t"], r.get("a"), r.get("b")) for r in staff["grid"]] == [
+        ("same", 1, 1), ("same", 2, 2),
+        ("add", None, 3),        # 왼쪽(원래)에는 빈 줄
+        ("change", 3, 4),        # 행이 밀렸어도 김영희끼리 짝
+        ("del", 4, None),        # 오른쪽(바뀐 것)에는 빈 줄
+        ("same", 5, 5),
+    ]
+    change = staff["grid"][3]
+    assert change["d"] == [2] and change["ca"][2] == "4200000" and change["cb"][2] == "4500000"
+    assert staff["grid"][0]["c"] == ["이름", "부서", "월급"]
+    # 칸 하나짜리 행에서 글자만 조금 바뀌면 '행 삭제 + 행 추가'가 아니라 '바뀐 칸'
+    assert sheets["메모"]["count"] == 1
+    assert sheets["메모"]["grid"] == [{"t": "change", "a": 1, "b": 1, "ca": ["1월 기준"], "cb": ["2월 기준"], "d": [0]}]
+    assert sheets["메모"]["changes"] == [{"t": "cell", "at": "A1", "was": None, "a": "1월 기준", "b": "2월 기준"}]
+    # 새로 생긴 시트·없어진 시트는 한쪽에만 행이 있다
+    assert [r["t"] for r in sheets["부서"]["grid"]] == ["add", "add"] and sheets["부서"]["count"] == 1
+    assert sheets["옛 시트"]["grid"] == [{"t": "del", "a": 1, "ca": ["지움"]}]
+
+
+def test_excel_whole_row_swap_stays_add_and_remove(tmp_path):
+    """전혀 다른 사람으로 바뀐 행은 억지로 짝짓지 않는다(없어진 행 + 새로 생긴 행)."""
+    a = _book(tmp_path / "가.xlsx", {"표": ROWS})
+    new = [list(r) for r in ROWS]
+    new[3] = ["최신입", "영업", 2_600_000]
+    b = _book(tmp_path / "나.xlsx", {"표": new})
+    [sheet] = diff.compare(a, b)["sheets"]
+    assert [r["t"] for r in sheet["grid"]] == ["same", "same", "same", "del", "add", "same"]
+
+
+def test_excel_big_sheet_folds_same_rows(tmp_path, monkeypatch):
+    """칸이 아주 많으면 같은 행은 바뀐 곳 앞뒤만 남기고 접는다. 열이 너무 많으면 앞쪽만."""
+    rows = [[f"이름{i}", i] for i in range(1, 201)]
+    new = [list(r) for r in rows]
+    new[99][1] = -1
+    a = _book(tmp_path / "가.xlsx", {"표": rows})
+    b = _book(tmp_path / "나.xlsx", {"표": new})
+    monkeypatch.setattr(diff, "GRID_CELLS", 100)
+    monkeypatch.setattr(diff, "GRID_COLS", 1)
+    [sheet] = diff.compare(a, b)["sheets"]
+    assert sheet["folded"] and sheet["cols_cut"] and sheet["cols"] == 1
+    grid = sheet["grid"]
+    assert [r["t"] for r in grid] == ["skip"] + ["same"] * 3 + ["change"] + ["same"] * 3 + ["skip"]
+    assert grid[0]["count"] == 96 and grid[-1]["count"] == 97
+    assert grid[4]["ca"] == ["이름100"] and grid[4]["d"] == []  # 바뀐 B열은 화면에서 잘렸지만 개수는 센다
+    assert sheet["count"] == 1
+
+
 def test_excel_report_file(api, tmp_path):
     a = _book(tmp_path / "가.xlsx", {"표": ROWS})
     new = [list(r) for r in ROWS]

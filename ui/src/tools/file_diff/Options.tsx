@@ -1,10 +1,12 @@
 // 파일 비교: 파일 2개를 넣으면 바로 다른 점을 보여 준다. 실행하면 비교 결과를 파일로 남긴다.
+// 엑셀은 SheetDiff 가 두 시트를 표로 나란히 보여 준다.
 import { Fragment, useEffect, useState } from "react";
 import { getApi } from "../../bridge";
 import { t, tDynamic } from "../../i18n";
 import { OptionsForm } from "../../shell/OptionsForm";
 import type { DiffResult, DiffSegment, DiffTextRow } from "../../types";
 import type { ToolOptionsProps } from "../index";
+import { SheetDiff } from "./SheetDiff";
 
 function Segments({ parts, cls }: { parts: DiffSegment[]; cls: string }) {
   return (
@@ -135,49 +137,7 @@ export function FileDiffOptions(props: ToolOptionsProps) {
           <p className="muted" data-testid="diff-summary">
             {t("diff.excelSummary", { count: (result.total ?? 0).toLocaleString() })}
           </p>
-          {(result.sheets ?? [])
-            .filter((s) => s.status !== "same")
-            .map((s) => (
-              <div key={s.name} className="diff-sheet" data-sheet={s.name}>
-                <h3 className="sign-title">
-                  {s.status === "added"
-                    ? t("diff.sheetAdded", { name: s.name })
-                    : s.status === "removed"
-                      ? t("diff.sheetRemoved", { name: s.name })
-                      : t("diff.sheetChanged", { name: s.name, count: (s.count ?? 0).toLocaleString() })}
-                </h3>
-                {s.changes.length > 0 && (
-                  <div className="diff-scroll">
-                    <table className="engine-table diff-cells">
-                      <thead>
-                        <tr>
-                          <th>{t("diff.where")}</th>
-                          <th>{t("diff.before")}</th>
-                          <th>{t("diff.after")}</th>
-                        </tr>
-                      </thead>
-                      <tbody>
-                        {s.changes.map((c, i) => (
-                          <tr key={i} className={`diff-${c.t}`} data-at={c.at}>
-                            <td className="diff-where">
-                              {c.t === "cell" ? c.at : t(c.t === "row_added" ? "diff.rowAdded" : "diff.rowRemoved", { row: c.at })}
-                              {c.was && <span className="muted"> {t("diff.was", { at: c.was })}</span>}
-                            </td>
-                            <td className="diff-a">{c.a ?? ""}</td>
-                            <td className="diff-b">{c.b ?? ""}</td>
-                          </tr>
-                        ))}
-                        {s.more > 0 && (
-                          <tr className="diff-skip">
-                            <td colSpan={3}>{t("diff.moreCells", { count: s.more.toLocaleString() })}</td>
-                          </tr>
-                        )}
-                      </tbody>
-                    </table>
-                  </div>
-                )}
-              </div>
-            ))}
+          <SheetDiff sheets={result.sheets ?? []} names={names} />
         </div>
       )}
     </>

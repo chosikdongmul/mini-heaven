@@ -20,7 +20,7 @@ try {
 
 # 2. 테스트(실제 창·인터넷 테스트 빼고)
 if (-not $SkipTests) {
-    & $py -m pytest (Join-Path $root "tests") -q -m "not e2e and not network"
+    & $py -m pytest (Join-Path $root "tests") -q -n 3 --dist loadgroup -m "not e2e and not network"
     if ($LASTEXITCODE -ne 0) { throw "테스트 실패" }
 }
 

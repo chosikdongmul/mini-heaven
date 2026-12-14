@@ -102,24 +102,38 @@ def test_long_video_accurate_is_fast_moves_and_cancels(api, voice):
     ], timeout=120)
     api.clear_finished()
     [job] = api.run_tool("subtitle_generate", [str(long)], {"language": "ko", "accuracy": "accurate"})
+    # 첫 묶음 결과가 나오기 전(이 PC에서 한가할 때 15초쯤)에도 진행률이 여러 번 올라 3%를 넘어야 한다.
+    # 몇 초 만에 넘는지는 재지 않는다: 다른 시험과 동시에 돌면 준비(모델·소리 꺼내기·말 알아보기)가 몇 배 느려진다
     seen = []
-    deadline = time.time() + 6
+    deadline = time.time() + 60
     while time.time() < deadline:
-        seen.append(next(j for j in api.list_jobs() if j["id"] == job["id"])["progress"])
-        time.sleep(0.5)
-    assert seen[-1] > 0.03 and len(set(seen)) >= 3  # 기다리는 동안에도 진행률이 움직임
+        [now] = [j for j in api.list_jobs() if j["id"] == job["id"]]
+        assert now["state"] in ("queued", "running"), now
+        seen.append(now["progress"])
+        if seen[-1] > 0.03 and len(set(seen)) >= 3:
+            break
+        time.sleep(0.25)
+    assert seen[-1] > 0.03 and len(set(seen)) >= 3, seen  # 기다리는 동안에도 진행률이 움직임(1%에 멈춰 있지 않음)
     asked = time.time()
     api.cancel_job(job["id"])
     assert api._queue.wait_all(30)
     took = time.time() - asked
     [done] = [j for j in api.list_jobs() if j["id"] == job["id"]]
     assert done["state"] == "canceled" and took < 3, (done["state"], took)
+    # 작업은 곧바로 멈추고, 뒤에서 돌던 인식도 하던 묶음만 마치고 끝난다(아래 속도 재기에 끼어들지 않게 기다림)
+    import threading
+
+    gone = time.time() + 120
+    while any(t.name == "stt" for t in threading.enumerate()) and time.time() < gone:
+        time.sleep(0.25)
+    assert not any(t.name == "stt" for t in threading.enumerate())
 
     # 처음부터 끝까지: 예전(한 조각씩)보다 훨씬 빨라야 한다(이 PC 기준 예전 약 100초)
     started = time.time()
     [job] = run(api, "subtitle_generate", [long], {"language": "ko", "accuracy": "accurate"})
     assert job["state"] == "done", job["error"]
-    assert time.time() - started < 60
+    took = time.time() - started
+    assert took < 60, took
     cues = speech.parse_srt(Path(job["outputs"][0]).read_text(encoding="utf-8-sig"))
     assert len(cues) >= 60 and cues[-1].start > 220
 
