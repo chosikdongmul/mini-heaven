@@ -430,6 +430,41 @@ def s20_rename():
 
 
 @scene
+def s23_diff():
+    """파일 비교: 엑셀 두 개(직원 명부 1월·2월)를 나란히. 한 명 들어오고 한 명 나가고, 월급 한 칸이 바뀜."""
+    import openpyxl
+
+    people = [["이름", "부서", "월급", "입사일"], ["김민준", "영업", 3_200_000, "2020-03-02"], ["이서연", "개발", 4_200_000, "2019-07-15"],
+              ["박지훈", "총무", 2_900_000, "2021-01-04"], ["최수아", "개발", 3_800_000, "2018-11-01"], ["정도윤", "영업", 3_050_000, "2022-05-09"],
+              ["강하은", "디자인", 3_400_000, "2021-09-13"], ["조우진", "영업", 3_100_000, "2023-02-20"], ["윤서준", "개발", 4_000_000, "2020-08-17"],
+              ["장예린", "총무", 2_800_000, "2024-01-02"], ["임시우", "디자인", 3_300_000, "2022-11-21"], ["한지민", "영업", 2_950_000, "2024-06-03"]]
+    after = [list(r) for r in people]
+    after[2][2] = 4_500_000                         # 이서연 월급
+    after.insert(3, ["오하준", "개발", 3_600_000, "2026-02-02"])  # 새로 들어온 사람
+    del after[5]                                    # 최수아 퇴사
+    after[9][1] = "마케팅"                           # 장예린 부서
+    paths = []
+    for month, rows, memo in (("1월", people, "1월 기준"), ("2월", after, "2월 기준")):
+        wb = openpyxl.Workbook()
+        wb.active.title = "직원"
+        for r in rows:
+            wb.active.append(r)
+        wb.create_sheet("메모").append([memo])
+        path = SAMPLE / f"직원 명부 {month}.xlsx"
+        wb.save(path)
+        paths.append(path)
+    open_tool("files", "file_diff")
+    drop(*paths)
+    wait_for(lambda: exists("[data-testid=xd-pane-b] .xd-row"), 15)
+    time.sleep(0.6)
+    click("[data-testid=xd-next]")
+    time.sleep(0.4)
+    scroll("[data-testid=xd]", "center")
+    time.sleep(0.6)
+    shot("23-파일-비교")
+
+
+@scene
 def s21_settings():
     click("[data-testid=nav-settings]")
     wait_for(lambda: exists("[data-testid=settings]"), 10)
