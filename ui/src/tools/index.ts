@@ -27,6 +27,7 @@ import { SpeakerNames, SubtitleResult } from "./shared/SpeakerNames";
 import { CaptureOptions } from "./screen_capture/Options";
 import { TrimOptions } from "./media_trim/Options";
 import { VideoEditOptions } from "./video_edit/Options";
+import { MicRecorder } from "./transcribe/MicRecorder";
 
 export interface ToolOptionsProps {
   tool: Manifest;
@@ -58,6 +59,19 @@ export const toolOptionScreens: Record<string, ComponentType<ToolOptionsProps>> 
   screen_record: ScreenRecordOptions,
   text_speak: TextSpeakOptions,
   spell_check: SpellCheckOptions,
+};
+
+/** 파일 넣는 칸에 덧붙이는 것(예: 받아쓰기의 '녹음하고 받아쓰기'). job 은 이 도구가 파일 없이 시작한 작업(녹음) */
+export interface InputExtraProps {
+  tool: Manifest;
+  job?: Job;
+  values: Record<string, unknown>;
+  onChange: (key: string, value: unknown) => void;
+  disabled: boolean;
+}
+
+export const toolInputExtras: Record<string, ComponentType<InputExtraProps>> = {
+  transcribe: MicRecorder,
 };
 
 /** 파일을 넣기 전에 먼저 하는 단계(매니페스트 prepare_label 이 제목) */

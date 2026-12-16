@@ -7,7 +7,7 @@ import { updateEnginesWithToast } from "../lib/engineUpdate";
 import {
   addInputs, defaultOptions, passTo, removeInput, resetTool, runTool, setOption, toggleFavorite, useStore, pasteFromClipboard,
 } from "../store";
-import { toolOptionScreens, toolPrepareScreens, toolResultScreens } from "../tools";
+import { toolInputExtras, toolOptionScreens, toolPrepareScreens, toolResultScreens } from "../tools";
 import { EngineGate } from "./EngineGate";
 import type { FileInfo, Job, Manifest } from "../types";
 import { Icon } from "./Icon";
@@ -23,6 +23,7 @@ export function ToolView({ tool }: { tool: Manifest }) {
   const inputs = useStore((s) => s.toolInputs[tool.id] ?? EMPTY_INPUTS);
   const chosen = useStore((s) => s.toolOptions[tool.id] ?? EMPTY_OPTIONS);
   const batch = useStore((s) => s.toolBatch[tool.id]);
+  const lastRun = useStore((s) => s.toolRanWith[tool.id]);
   const jobsMap = useStore((s) => s.jobs);
   const favorites = useStore((s) => s.settings?.favorites);
   const category = useStore((s) => s.boot?.categories.find((c) => c.id === tool.category));
@@ -45,6 +46,20 @@ export function ToolView({ tool }: { tool: Manifest }) {
   const needLink = !!tool.link && !String(values.url ?? "").trim();
   const step = { input: 1 + base, options: (hasInputs ? 2 : 1) + base, run: (hasInputs ? 3 : 2) + base };
   const [enginesReady, setEnginesReady] = useState(true);
+  // 파일 넣는 칸에 덧붙이는 것(받아쓰기의 마이크 녹음). 파일 없이 시작한 작업이 도는 동안은 칸 대신 그것을 보여 준다
+  const InputExtra = toolInputExtras[tool.id];
+  const extraJob = InputExtra ? jobs.find((j) => j.options.record === true && isActive(j)) : undefined;
+  // 끝난 뒤 설정을 바꾸면 [새로 하기] 없이 같은 파일로 다시 실행(숨은 옵션·도구 전용 화면이 정하는 값은 보지 않는다)
+  const ranWith = finished ? lastRun : undefined;
+  const same = (a: unknown, b: unknown) =>
+    typeof a === "object" || typeof b === "object" ? JSON.stringify(a) === JSON.stringify(b) : String(a) === String(b);
+  const optionsChanged =
+    !!ranWith &&
+    !(needInputs && inputs.length === 0) &&
+    tool.options.some((o) => !o.hidden && o.id in ranWith && !same(ranWith[o.id], values[o.id]));
+  const extraProps = {
+    tool, values, onChange: (k: string, v: unknown) => setOption(tool.id, k, v), disabled: running || !enginesReady,
+  };
 
   const pick = async () => {
     const api = await getApi();
@@ -99,7 +114,9 @@ export function ToolView({ tool }: { tool: Manifest }) {
       {tool.inputs.length > 0 && (
         <section className="panel">
           <h2 className="step"><span className="step-no">{step.input}</span>{t("tool.step.input")}</h2>
-          {inputs.length === 0 ? (
+          {inputs.length === 0 && InputExtra && extraJob ? (
+            <InputExtra {...extraProps} job={extraJob} />
+          ) : inputs.length === 0 ? (
             <div className="dropzone" data-testid="dropzone">
               <Character name="idle" size={96} />
               <p className="dropzone-title">{t("tool.dropHere")}</p>
@@ -110,15 +127,16 @@ export function ToolView({ tool }: { tool: Manifest }) {
                 </button>
                 {pasteButton("btn")}
               </div>
+              {InputExtra && <InputExtra {...extraProps} />}
             </div>
           ) : (
             <>
               <FileList toolId={tool.id} files={inputs} ordered={tool.batch === "all"} disabled={running} />
               <div className="row">
-                {tool.multi && (
-                  <button className="btn ghost" onClick={() => void pick()} disabled={running}>
+                {(tool.multi || finished) && (
+                  <button className="btn ghost" onClick={() => void pick()} disabled={running} data-testid="add-more">
                     <Icon name="plus" size={16} />
-                    {t("tool.addMore")}
+                    {finished ? t("tool.pickNew") : t("tool.addMore")}
                   </button>
                 )}
                 {tool.multi && pasteButton("btn ghost")}
@@ -165,6 +183,20 @@ export function ToolView({ tool }: { tool: Manifest }) {
           <div className="progress-area" data-testid="progress-area">
             <Character name="working" size={72} className="wobble" />
             <div className="job-list">{jobs.map((j) => <JobRow key={j.id} job={j} />)}</div>
+          </div>
+        )}
+        {optionsChanged && (
+          <div className="run-row rerun-row">
+            <button
+              className="btn primary"
+              onClick={() => void runTool(tool.id)}
+              disabled={needLink || !enginesReady}
+              data-testid="rerun"
+            >
+              <Icon name="refresh" size={18} />
+              {t("tool.rerun")}
+            </button>
+            <span className="muted">{t("tool.rerunHint")}</span>
           </div>
         )}
         {finished && <Result tool={tool} jobs={jobs} />}

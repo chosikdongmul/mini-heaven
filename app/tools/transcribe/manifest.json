@@ -7,11 +7,14 @@
   "multi": true,
   "batch": "each",
   "engines": ["model_whisper"],
+  "records": true,
   "tier": 2,
   "order": 2,
   "output_task": "받아쓰기",
   "keywords": ["받아쓰기", "녹취", "회의록", "강의", "음성 인식", "stt", "글로", "텍스트", "whisper", "ai"],
   "options": [
+    {"id": "record", "type": "toggle", "label": "마이크로 녹음", "default": false, "hidden": true},
+    {"id": "mic", "type": "text", "label": "마이크", "default": "", "hidden": true},
     {
       "id": "format", "type": "select", "label": "저장 형식", "default": "txt",
       "choices": [

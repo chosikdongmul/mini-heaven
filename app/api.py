@@ -86,8 +86,9 @@ class Api:
             folder = Path(s["output_folder"])
             if files.is_writable_dir(folder):
                 return folder
-        if source is None and kind in ("pictures", "videos"):  # 화면 캡처 → 사진\미니프로그램천국, 화면 녹화 → 동영상\미니프로그램천국
-            base = paths.pictures_dir() if kind == "pictures" else paths.videos_dir()
+        if source is None and kind in ("pictures", "videos", "documents"):
+            # 화면 캡처 → 사진\미니프로그램천국, 화면 녹화 → 동영상\미니프로그램천국, 마이크 녹음 → 문서\미니프로그램천국
+            base = {"pictures": paths.pictures_dir, "videos": paths.videos_dir, "documents": paths.documents_dir}[kind]()
             target = base / paths.APP_NAME
             return target if files.is_writable_dir(target) else paths.fallback_output_dir()
         if source is None:
@@ -291,7 +292,9 @@ class Api:
     def run_tool(self, tool_id: str, inputs: list[str], options: dict[str, Any]) -> list[dict[str, Any]]:
         tool = self._registry.get(tool_id)
         inputs = [p for p in inputs if Path(p).exists()]
-        if tool.manifest["inputs"] and not inputs and not tool.manifest.get("inputs_optional"):
+        # 받아쓰기의 '녹음하고 받아쓰기'는 파일 없이 마이크로 녹음부터 한다
+        records = tool.manifest.get("records") and bool((options or {}).get("record"))
+        if tool.manifest["inputs"] and not inputs and not tool.manifest.get("inputs_optional") and not records:
             raise ValueError("no_inputs")
         clean = normalize_options(tool.manifest, options)
         jobs = self._queue.submit(tool_id, inputs, clean)
@@ -736,6 +739,24 @@ class Api:
             w.setframerate(sr)
             w.writeframes((np.clip(audio, -1, 1) * 32767).astype(np.int16).tobytes())
         return {"url": self._media.url(str(out))}
+
+    # --- 마이크 녹음(core/micrec, 받아쓰기의 '녹음하고 받아쓰기') ---
+    def mic_devices(self) -> list[dict]:
+        from .core import recorder
+
+        return recorder.audio_devices()
+
+    def mic_pause(self) -> bool:
+        """일시정지를 켜고 끈다. 바뀐 뒤 일시정지인지 돌려준다."""
+        from .core import micrec
+
+        return micrec.toggle_pause()
+
+    def mic_stop(self) -> bool:
+        """녹음을 끝낸다(곧바로 받아쓰기가 이어진다)."""
+        from .core import micrec
+
+        return micrec.request_stop()
 
     # --- 화면 녹화(core/recorder) ---
     def record_prepare(self) -> dict:

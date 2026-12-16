@@ -487,6 +487,9 @@ export interface Api {
   record_pick_region(): Promise<{ x: number; y: number; w: number; h: number } | null>;
   record_pick_window(): Promise<{ hwnd: number; w: number; h: number } | null>;
   record_stop(): Promise<boolean>;
+  mic_devices(): Promise<{ id: string; name: string }[]>;
+  mic_pause(): Promise<boolean>;
+  mic_stop(): Promise<boolean>;
   record_start(): Promise<boolean>;
   clipboard_status(): Promise<{ image: boolean; files: boolean }>;
   clipboard_inputs(): Promise<string[]>;

@@ -870,6 +870,11 @@ input[type="number"] {
   gap: 14px;
 }
 
+.rerun-row {
+  margin-bottom: 14px;
+  flex-wrap: wrap;
+}
+
 .progress-area {
   display: flex;
   align-items: center;
@@ -3839,6 +3844,124 @@ input.uninstall-search {
   50% {
     opacity: 0.25;
   }
+}
+
+/* ---------- 받아쓰기: 마이크로 녹음하고 받아쓰기 ---------- */
+
+.record-dot.still {
+  animation: none;
+  width: 10px;
+  height: 10px;
+}
+
+.mic-start {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  margin-top: 10px;
+}
+
+.mic-or {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--mh-text-muted);
+  font-size: 13px;
+}
+
+.mic-or::before,
+.mic-or::after {
+  content: "";
+  flex: 1;
+  border-top: 1px solid var(--mh-border);
+}
+
+.mic-start-row {
+  justify-content: center;
+  flex-wrap: wrap;
+}
+
+.mic-start-row select {
+  max-width: 280px;
+}
+
+.mic-start .small-hint {
+  max-width: 560px;
+  text-align: center;
+  margin: 0;
+}
+
+.mic-live {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 18px 20px;
+  border: 2px solid var(--mh-danger);
+  border-radius: 14px;
+  background: var(--mh-card);
+}
+
+.mic-live.paused {
+  border-color: var(--mh-border-strong);
+}
+
+.mic-live-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 16px;
+}
+
+.mic-time {
+  margin-left: auto;
+  font-size: 28px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.mic-dot-paused {
+  width: 12px;
+  height: 12px;
+  border-radius: 3px;
+  background: var(--mh-text-muted);
+}
+
+.mic-meter {
+  height: 10px;
+  border-radius: 5px;
+  background: var(--mh-border);
+  overflow: hidden;
+}
+
+.mic-meter-fill {
+  height: 100%;
+  background: var(--mh-accent);
+  transform-origin: left center;
+  transition: transform 0.2s linear;
+}
+
+.mic-live .small-hint {
+  margin: 0;
+}
+
+.mic-file {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 12px 14px;
+  border: 1px solid var(--mh-border);
+  border-radius: 12px;
+  background: var(--mh-card);
+  min-width: 0;
+}
+
+.mic-file strong {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 /* ---------- 음성 읽기 ---------- */

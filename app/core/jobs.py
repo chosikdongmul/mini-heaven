@@ -139,6 +139,19 @@ class JobContext:
         """끝난 뒤 결과 아래에 보여 줄 안내(ko.json 의 note.<code>)."""
         self._job.note = {"code": code, "params": params}
 
+    def status(self, fraction: float, message: str, **params: Any) -> None:
+        """progress 와 같지만 취소를 확인하지 않는다(녹음처럼 취소돼도 마무리를 스스로 하는 곳)."""
+        self._queue._report(self._job, max(0.0, min(1.0, fraction)), message, params)
+
+    def output_folder(self, kind: str = "downloads") -> Path:
+        """원본 없이 새로 만드는 파일(녹음 등)을 둘 폴더(설정의 저장 위치를 따름)."""
+        return self._queue.output_dir_for(None, kind)
+
+    def set_inputs(self, items: list[str]) -> None:
+        """넣은 파일 없이 시작한 작업이 스스로 만든 원본(예: 마이크 녹음)을 작업 이름으로 보이게."""
+        self._job.inputs = list(items)
+        self._queue._emit(self._job)
+
     def add_result(self, items: list[str]) -> None:
         """새 파일이 아닌 결과(예: 이름을 바꾼 파일)를 결과 목록에 넣는다."""
         self._results.extend(items)

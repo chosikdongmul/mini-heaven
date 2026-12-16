@@ -22,6 +22,8 @@ export interface State {
   toolInputs: Record<string, FileInfo[]>;
   toolOptions: Record<string, Record<string, unknown>>;
   toolBatch: Record<string, string>;
+  /** 마지막으로 실행할 때 보낸 옵션(끝난 뒤 설정을 바꿨는지 보려고) */
+  toolRanWith: Record<string, Record<string, unknown>>;
   homeDrop: { files: FileInfo[]; tools: string[] } | null;
   trayOpen: boolean;
   toasts: Toast[];
@@ -39,6 +41,7 @@ let state: State = {
   toolInputs: {},
   toolOptions: {},
   toolBatch: {},
+  toolRanWith: {},
   homeDrop: null,
   trayOpen: false,
   toasts: [],
@@ -110,14 +113,26 @@ export async function addInputs(toolId: string, paths: string[]): Promise<void> 
   const rejected = paths.length - accepted.length;
   if (rejected > 0) toast(t("tool.rejected", { count: rejected }));
   const infos = await api.describe_files(accepted);
+  if (!infos.length) return;
   const tool = toolById(toolId);
   setState((s) => {
-    const current = s.toolInputs[toolId] ?? [];
+    // 이미 끝난 결과가 있으면 새 일로 본다: [새로 하기]를 누르지 않아도 전 파일·결과를 치우고 새 파일만
+    const fresh = isFinished(s, toolId);
+    const current = fresh ? [] : (s.toolInputs[toolId] ?? []);
     const known = new Set(current.map((f) => f.path));
     let merged = [...current, ...infos.filter((f) => !known.has(f.path))];
     if (tool && !tool.multi) merged = merged.slice(-1);
-    return { toolInputs: { ...s.toolInputs, [toolId]: merged } };
+    const toolBatch = { ...s.toolBatch };
+    if (fresh) delete toolBatch[toolId];
+    return { toolInputs: { ...s.toolInputs, [toolId]: merged }, toolBatch };
   });
+}
+
+/** 이 도구의 마지막 실행이 다 끝났는지(결과를 보여 주는 중) */
+export function isFinished(s: State, toolId: string): boolean {
+  const batch = s.toolBatch[toolId];
+  if (!batch) return false;
+  return Object.values(s.jobs).every((j) => j.batch !== batch || ["done", "failed", "canceled"].includes(j.state));
 }
 
 export function removeInput(toolId: string, path?: string): void {
@@ -145,16 +160,18 @@ export function setOption(toolId: string, key: string, value: unknown): void {
   }));
 }
 
-export async function runTool(toolId: string): Promise<void> {
+/** extra: 이번 실행에만 덧붙이는 옵션(예: 받아쓰기의 record: 파일 대신 마이크로 녹음부터) */
+export async function runTool(toolId: string, extra?: Record<string, unknown>): Promise<void> {
   const tool = toolById(toolId);
   if (!tool) return;
   const inputs = (state.toolInputs[toolId] ?? []).map((f) => f.path);
-  const options = { ...defaultOptions(tool), ...(state.toolOptions[toolId] ?? {}) };
+  const options = { ...defaultOptions(tool), ...(state.toolOptions[toolId] ?? {}), ...(extra ?? {}) };
   const api = await getApi();
   const created = await api.run_tool(toolId, inputs, options);
   if (!created.length) return;
   setState((s) => ({
     toolBatch: { ...s.toolBatch, [toolId]: created[0].batch },
+    toolRanWith: { ...s.toolRanWith, [toolId]: options },
     jobs: { ...s.jobs, ...Object.fromEntries(created.map((j) => [j.id, s.jobs[j.id] ?? j])) },
   }));
 }

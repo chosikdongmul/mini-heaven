@@ -79,6 +79,52 @@ function pump() {
   }
 }
 
+// 받아쓰기의 '녹음하고 받아쓰기': 끝내기 전까지 녹음 중(시간·소리 크기), 끝내면 받아쓰기로 넘어간다
+const mic = { job: null as Job | null, paused: false, stop: false };
+
+function mockRecording(tool: Manifest, batch: string, options: Record<string, unknown>): Job {
+  const job: Job = {
+    id: `j${seq++}`, tool_id: tool.id, tool_name: tool.name, inputs: ["C:\\Users\\나\\Documents\\미니프로그램천국\\녹음 2026-12-16 14-00.wav"],
+    options, batch, state: "running", progress: 0, eta: null, message: { code: "mic_starting", params: {} },
+    outputs: [], error: null, created: Date.now() / 1000, started: Date.now() / 1000, finished: null,
+  };
+  jobs.set(job.id, job);
+  Object.assign(mic, { job, paused: false, stop: false });
+  let recorded = 0;
+  let last = Date.now();
+  const timer = window.setInterval(() => {
+    if (job.state !== "running") return window.clearInterval(timer);
+    const now = Date.now();
+    if (!mic.paused) recorded += (now - last) / 1000;
+    last = now;
+    const s = Math.floor(recorded);
+    const time = `${String(Math.floor(s / 60)).padStart(2, "0")}:${String(s % 60).padStart(2, "0")}`;
+    if (!mic.stop) {
+      const level = mic.paused ? 0 : Math.round((0.35 + 0.45 * Math.abs(Math.sin(now / 300))) * 100) / 100;
+      job.message = { code: mic.paused ? "mic_paused" : "mic_recording", params: { time, level } };
+      emit("job", { ...job });
+      return;
+    }
+    window.clearInterval(timer);
+    mic.job = null;
+    job.inputs = [job.inputs[0].replace(/\.wav$/, ".m4a")];
+    const start = Date.now();
+    const work = window.setInterval(() => {
+      if (job.state !== "running") return window.clearInterval(work);
+      job.progress = Math.min(1, (Date.now() - start) / 6000);
+      job.message = { code: "stt_listening", params: {} };
+      if (job.progress >= 1) {
+        job.outputs = [job.inputs[0], job.inputs[0].replace(/\.m4a$/, "_받아쓰기.txt")];
+        finish(job, "done");
+        window.clearInterval(work);
+      }
+      emit("job", { ...job });
+    }, 200);
+  }, 250);
+  emit("job", { ...job });
+  return { ...job };
+}
+
 function finish(job: Job, state: Job["state"]) {
   job.state = state;
   job.finished = Date.now() / 1000;
@@ -153,6 +199,7 @@ export function createMockApi(): Api {
     async run_tool(toolId, inputs, options) {
       const tool = tools.find((t) => t.id === toolId)!;
       const batch = `b${seq++}`;
+      if (!inputs.length && options.record) return [mockRecording(tool, batch, options)];
       const created = inputs.map((p) => {
         const job: Job = {
           id: `j${seq++}`, tool_id: toolId, tool_name: tool.name, inputs: [p], options, batch,
@@ -432,6 +479,21 @@ export function createMockApi(): Api {
       return true;
     },
     async record_review() {
+      return true;
+    },
+    async mic_devices() {
+      return [
+        { id: "마이크 배열(Realtek)", name: "마이크 배열(Realtek(R) Audio)" },
+        { id: "헤드셋 마이크", name: "헤드셋 마이크(USB)" },
+      ];
+    },
+    async mic_pause() {
+      mic.paused = !mic.paused;
+      return mic.paused;
+    },
+    async mic_stop() {
+      if (!mic.job) return false;
+      mic.stop = true;
       return true;
     },
     async record_stop() {
